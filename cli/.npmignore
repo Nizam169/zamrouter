@@ -6,4 +6,12 @@
 !package.json
 !README.md
 !LICENSE
-
+# Never ship build-time local data/secrets
+app/cli/.build-home/
+app/**/.build-home/
+app/**/.9router/
+**/jwt-secret
+**/machine-id
+**/data.sqlite
+**/data.sqlite-shm
+**/data.sqlite-wal
