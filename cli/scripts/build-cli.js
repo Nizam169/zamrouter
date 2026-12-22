@@ -20,6 +20,13 @@ const EXCLUDE_PATTERNS = [
   ".env",           // Environment files
   ".env.local",
   ".env.*.local",
+  ".build-home",    // Build-time HOME (contains local DB + jwt-secret)
+  ".9router",       // Local router data, never ship
+  "jwt-secret",
+  "machine-id",
+  "data.sqlite",
+  "data.sqlite-shm",
+  "data.sqlite-wal",
   "*.log",          // Log files
   "tmp",            // Temp files
   ".DS_Store",      // macOS files
