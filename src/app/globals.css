@@ -16,21 +16,21 @@
 .fonts-loaded .material-symbols-outlined { opacity: 1; transition: opacity .12s ease-out; }
 
 /* ============================================================
-   9Router palette — adopted from 9remote_private/web
-   Brand orange (dark) / soft coral (light), neutral warm bases
+   ZamRouter palette — Vercel-style black & white
+   Dark: #000/#111/#262626/#ededed, Light: #fafafa/white/#eaeaea/#171717
    ============================================================ */
 :root {
   /* Brand scale (light) - centered on #e56a4a */
-  --color-brand-50: #fff2ed;
-  --color-brand-100: #ffe1d6;
-  --color-brand-200: #ffc7b3;
-  --color-brand-300: #e56a4a;
-  --color-brand-400: #ea7855;
-  --color-brand-500: #e56a4a;
-  --color-brand-600: #e56a4a;
-  --color-brand-700: #c24a2f;
-  --color-brand-800: #a64027;
-  --color-brand-900: #7a2f1d;
+  --color-brand-50: #fafafa;
+  --color-brand-100: #f5f5f5;
+  --color-brand-200: #e5e5e5;
+  --color-brand-300: #a3a3a3;
+  --color-brand-400: #525252;
+  --color-brand-500: #171717;
+  --color-brand-600: #171717;
+  --color-brand-700: #000000;
+  --color-brand-800: #000000;
+  --color-brand-900: #000000;
 
   /* Primary (legacy alias for backward compat with existing components) */
   --color-primary: var(--color-brand-600);
@@ -38,22 +38,22 @@
   --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Surfaces & backgrounds (light) */
-  --color-bg: #FDFAF6;
-  --color-bg-alt: #F7F3EE;
+  --color-bg: #fafafa;
+  --color-bg-alt: #f5f5f5;
   --color-surface: #ffffff;
   --color-surface-2: rgba(15, 23, 42, 0.055);
   --color-surface-3: rgba(15, 23, 42, 0.10);
-  --color-sidebar: rgba(244, 241, 236, 0.85);
+  --color-sidebar: rgba(250, 250, 250, 0.9);
 
   /* Borders — hairline, tuned for glass */
-  --color-border: rgba(15, 23, 42, 0.09);
-  --color-border-subtle: rgba(15, 23, 42, 0.05);
+  --color-border: #eaeaea;
+  --color-border-subtle: #f0f0f0;
 
   /* Text */
-  --color-text: #0a0a0a;
-  --color-text-main: #0a0a0a;
-  --color-text-muted: #6B7280;
-  --color-text-subtle: #9CA3AF;
+  --color-text: #171717;
+  --color-text-main: #171717;
+  --color-text-muted: #666666;
+  --color-text-subtle: #999999;
 
   /* Status — dark enough for 4.5:1 text on light surfaces */
   --color-danger: #b91c1c;
@@ -63,54 +63,54 @@
 
   /* Radius — Liquid Glass uses generous, continuous-looking corners */
   --radius-brand: 12px;
-  --radius-brand-lg: 22px;
-  --radius-glass: 26px;
+  --radius-brand-lg: 12px;
+  --radius-glass: 12px;
 
   /* Shadows */
   --shadow-soft: 0 1px 2px 0 rgba(0,0,0,0.04);
-  --shadow-warm: 0 2px 12px -2px rgba(229, 106, 74, 0.18);
+  --shadow-warm: 0 2px 12px -2px rgba(0, 0, 0, 0.08);
   --shadow-elevated: 0 12px 28px -4px rgba(15, 23, 42, 0.06);
   --shadow-elev:
     inset 0 1px 0 0 rgba(255,255,255,0.8),
     0 1px 2px rgba(15,23,42,0.04),
     0 12px 36px -8px rgba(15,23,42,0.10);
-  --shadow-focus: 0 0 0 3px rgba(229, 106, 74,0.18);
+  --shadow-focus: 0 0 0 3px rgba(0, 0, 0, 0.15);
 
   color-scheme: light;
 }
 
 .dark {
   /* Brand scale (dark) - centered on #e56a4a, same as light for consistency */
-  --color-brand-50: #fff2ed;
-  --color-brand-100: #ffe1d6;
-  --color-brand-200: #ffc7b3;
-  --color-brand-300: #e56a4a;
-  --color-brand-400: #ea7855;
-  --color-brand-500: #e56a4a;
-  --color-brand-600: #e56a4a;
-  --color-brand-700: #c24a2f;
-  --color-brand-800: #a64027;
-  --color-brand-900: #7a2f1d;
+  --color-brand-50: #171717;
+  --color-brand-100: #262626;
+  --color-brand-200: #404040;
+  --color-brand-300: #a3a3a3;
+  --color-brand-400: #d4d4d4;
+  --color-brand-500: #ededed;
+  --color-brand-600: #ededed;
+  --color-brand-700: #ffffff;
+  --color-brand-800: #ffffff;
+  --color-brand-900: #ffffff;
 
   --color-primary: var(--color-brand-600);
   --color-primary-hover: var(--color-brand-700);
   --lg-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Surfaces (dark - Claude-like neutral warm) */
-  --color-bg: #1a1a1a;
-  --color-bg-alt: #1F1F1E;
-  --color-surface: #262626;
+  --color-bg: #000000;
+  --color-bg-alt: #0a0a0a;
+  --color-surface: #111111;
   --color-surface-2: rgba(255, 255, 255, 0.07);
   --color-surface-3: rgba(255, 255, 255, 0.12);
-  --color-sidebar: rgba(30, 30, 30, 0.85);
+  --color-sidebar: rgba(0, 0, 0, 0.9);
 
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-border: #262626;
+  --color-border-subtle: #1a1a1a;
 
   --color-text: #ededed;
   --color-text-main: #ededed;
-  --color-text-muted: #9ca3af;
-  --color-text-subtle: #6b7280;
+  --color-text-muted: #a1a1a1;
+  --color-text-subtle: #737373;
 
   --color-danger: #f87171;
   --color-success: #22c55e;
@@ -118,13 +118,13 @@
   --color-info: #60a5fa;
 
   --shadow-soft: 0 1px 2px 0 rgba(0,0,0,0.3);
-  --shadow-warm: 0 2px 12px -2px rgba(229, 106, 74, 0.25);
+  --shadow-warm: 0 2px 12px -2px rgba(0, 0, 0, 0.4);
   --shadow-elevated: 0 12px 28px -4px rgba(0, 0, 0, 0.45);
   --shadow-elev:
     inset 0 1px 0 0 rgba(255,255,255,0.06),
     0 1px 2px rgba(0,0,0,0.4),
     0 16px 48px -8px rgba(0,0,0,0.55);
-  --shadow-focus: 0 0 0 3px rgba(229, 106, 74, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(255, 255, 255, 0.25);
 
   color-scheme: dark;
 }
@@ -1330,3 +1330,7 @@ html.lg-sidebar-open .lg-scroll-region {
     animation: none !important;
   }
 }
+
+/* ZamRouter: primary buttons are white-on-black in dark, black-on-white in light.
+   Components pair bg-primary with text-white; flip the foreground in dark. */
+.dark .bg-primary { color: #000000; }
