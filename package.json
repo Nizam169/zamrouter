@@ -1,7 +1,7 @@
 {
-  "name": "9router-app",
+  "name": "zamrouter-app",
   "version": "0.6.3",
-  "description": "9Router web dashboard",
+  "description": "ZamRouter web dashboard",
   "private": true,
   "engines": {
     "node": ">=20.18.1"
@@ -58,8 +58,8 @@
     "better-sqlite3": "^12.6.2",
     "ws": "^8.23.2"
   },
-  "comment_better_sqlite3": "kept in optionalDependencies so npm install doesn't fail on systems without build tools — sql.js is used as fallback at runtime",
-  "comment_aws_sdk_credential_providers": "kept in optionalDependencies (npm still installs these by default) and imported lazily in shared/awsCredentials.js — only AWS Bedrock connections using profile/SSO mode need it; static accessKeyId/secretAccessKey connections never load it",
+  "comment_better_sqlite3": "kept in optionalDependencies so npm install doesn't fail on systems without build tools \u2014 sql.js is used as fallback at runtime",
+  "comment_aws_sdk_credential_providers": "kept in optionalDependencies (npm still installs these by default) and imported lazily in shared/awsCredentials.js \u2014 only AWS Bedrock connections using profile/SSO mode need it; static accessKeyId/secretAccessKey connections never load it",
   "comment_playwright_core": "devDependency only (keeps end-user installs small); open-sse/services/lazyRuntime.js downloads it + wreq-js on first use into <DATA_DIR>/runtime. playwright-core ships no browser binaries (run `npx playwright-core install chromium` or point OBSCURA_CDP_ENDPOINT/cloakbrowser at a stealth engine)",
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
@@ -78,5 +78,13 @@
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.12"
     }
+  },
+  "homepage": "https://github.com/Nizam169/zamrouter",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nizam169/zamrouter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nizam169/zamrouter/issues"
   }
 }
