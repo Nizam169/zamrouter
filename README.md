@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./public/zamrouter-logo.svg" alt="ZamRouter logo" width="160" />
+
 # ZamRouter
 
 **One endpoint for all your AI providers — with a clean black-and-white dashboard.**
