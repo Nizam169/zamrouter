@@ -306,6 +306,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         "opencode-go",
         "opencode-zen",
         "opendesign-go",
+        // ZamRouter custom device-code providers (freepi/adcode were also
+        // missing here, so their Connect modal hit the same error).
+        "freepi",
+        "adcode",
+        "freecode",
       ];
       if (deviceCodeProviders.includes(provider)) {
         setIsDeviceCode(true);
