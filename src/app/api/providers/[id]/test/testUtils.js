@@ -53,7 +53,7 @@ const OAUTH_TEST_CONFIG = {
     acceptStatuses: [400],
     refreshable: true,
   },
-  riverpilot: { url: "https://services.river.ai/river-pilot/v1/offer", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: true },
+  riverpilot: { url: "https://services.river.ai/river-pilot/v1/offer", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: true, extraHeaders: { "User-Agent": "river-pilot/261227-14b02315" } },
   adcode: { url: "https://adcode.bluethenics.com/v1/ai/tagflow/usage", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: true },
   freepi: { url: "https://api.freepi.ai/me/stats", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: false },
   antseed: { url: "http://127.0.0.1:8377/v1/models", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: false },

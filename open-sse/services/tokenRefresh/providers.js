@@ -4,6 +4,7 @@ import { proxyAwareFetch } from "../../utils/proxyFetch.js";
 import { dedupRefresh } from "./dedup.js";
 import { buildExternalIdpRefreshParams } from "../../../src/lib/oauth/kiroExternalIdp.js";
 import { buildKiroIdentityHeaders } from "../../shared/kiroIdentity.js";
+import { riverPilotUserAgentSync, RIVER_PILOT_DEVICE_NAME } from "../riverPilotClient.js";
 
 let _xaiServiceSingleton = null;
 export async function refreshXaiToken(refreshToken, log) {
@@ -53,6 +54,16 @@ const REFRESH_PROFILES = {
     dedupKey: "github",
     includeClientSecret: (cfg) => !!cfg?.clientSecret,
   },
+  riverpilot: {
+    dedupKey: "riverpilot",
+    includeClientSecret: false,
+    // Official app sends its build UA + device_name on refresh too;
+    // without them the session ends ("This sign-in has ended").
+    extraHeaders: () => ({ "User-Agent": riverPilotUserAgentSync() }),
+    extraBody: (creds) => ({
+      device_name: creds?.providerSpecificData?.deviceName || RIVER_PILOT_DEVICE_NAME,
+    }),
+  },
   kimi: {
     dedupKey: "kimi",
     extraHeaders: (creds) => buildKimiHeaders(creds?.providerSpecificData?.deviceId),
@@ -66,7 +77,7 @@ function resolveRefreshUrl(provider, config, profile) {
   return config?.refreshUrl || PROVIDER_OAUTH[provider]?.tokenUrl || null;
 }
 
-function buildRefreshBody(profile, config, refreshToken) {
+function buildRefreshBody(profile, config, refreshToken, credentials) {
   const fmt = profile?.bodyFormat === "json" ? "json" : "form";
   const includeSecret = profile?.includeClientSecret === undefined
     ? true
@@ -79,6 +90,7 @@ function buildRefreshBody(profile, config, refreshToken) {
     client_id: config.clientId,
   };
   if (includeSecret && config.clientSecret) payload.client_secret = config.clientSecret;
+  if (profile.extraBody) Object.assign(payload, profile.extraBody(credentials, config) || {});
   if (fmt === "json") return { format: "json", body: JSON.stringify(payload) };
   return { format: "form", body: new URLSearchParams(payload) };
 }
@@ -102,7 +114,7 @@ export async function refreshAccessToken(provider, refreshToken, credentials, lo
 
   return dedupRefresh(dedupKey, refreshToken, async () => {
   try {
-    const { format: bodyFormat, body } = buildRefreshBody(profile, config, refreshToken);
+    const { format: bodyFormat, body } = buildRefreshBody(profile, config, refreshToken, credentials);
     const headers = {
       "Content-Type": bodyFormat === "json" ? "application/json" : "application/x-www-form-urlencoded",
       Accept: "application/json",

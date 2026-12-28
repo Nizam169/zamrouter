@@ -20,11 +20,13 @@ const riverpilot = {
   exchangeToken: async (config, code, redirectUri, codeVerifier) => {
     const res = await fetch(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": "river-pilot/261227-14b02315" },
       body: new URLSearchParams({
         grant_type: "authorization_code",
         client_id: config.clientId,
-        device_name: "zamrouter-" + Math.random().toString(36).slice(2, 8),
+        // Stable device name: the official app sends its computer name on
+        // every session-making/renewing request; refresh must match it.
+        device_name: "zamrouter",
         code,
         redirect_uri: redirectUri,
         code_verifier: codeVerifier,
@@ -52,6 +54,7 @@ const riverpilot = {
       providerSpecificData: {
         authKind: "oauth",
         issuer: "https://services.river.ai/river-pilot",
+        deviceName: "zamrouter",
         email: claims?.email || null,
         subject: claims?.sub || null,
       },

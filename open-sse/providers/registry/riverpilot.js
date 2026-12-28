@@ -15,7 +15,7 @@ export default {
     "textIcon": "RP",
     "website": "https://river.ai/pilot",
     "notice": {
-      "text": "Sign in with a River account (Google). Free Kimi 3.1 Pro launch offer, usage limits apply.",
+      "text": "Sign in with a River account. Free Kimi 3.1 Pro + DeepSeek V4.1 Flash launch offer while model trace sharing is on (enable it in River Pilot), usage limits apply. Blocked accounts can appeal at services.river.ai/river-pilot/appeal.",
       "signupUrl": "https://river.ai/pilot"
     }
   },
@@ -32,7 +32,7 @@ export default {
     "baseUrl": "https://services.river.ai/river-pilot/v1/responses",
     "format": "openai-responses",
     "headers": {
-      "User-Agent": "river-pilot/261222-42424018"
+      "User-Agent": "river-pilot/261227-14b02315"
     }
   },
   "models": [

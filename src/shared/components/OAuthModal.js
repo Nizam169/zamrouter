@@ -387,6 +387,12 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         redirectUri = "http://127.0.0.1:1456/auth/callback";
       } else if (provider === "xai") {
         redirectUri = "http://127.0.0.1:56121/callback";
+      } else if (provider === "riverpilot") {
+        // River only accepts a 127.0.0.1 loopback redirect with the exact
+        // /auth/callback path (like the official app); localhost or
+        // /callback is refused with "This sign-in link isn't valid".
+        // Remote dashboard: paste the full callback URL back into this modal.
+        redirectUri = `http://127.0.0.1:${isLocalhost ? appPort : "20128"}/auth/callback`;
       } else if (provider === "freecode") {
         // Desktop sign-in requires a 127.0.0.1 loopback redirect. Local
         // dashboard: same port, popup auto-completes. Remote dashboard:
@@ -871,7 +877,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const modalTitle = reconnectConnectionId
     ? `Reconnect ${providerInfo.name}`
     : isXaiProvider ? "Connect Grok Build OAuth" : `Connect ${providerInfo.name}`;
-  const manualPlaceholder = provider === "freecode"
+  const manualPlaceholder = provider === "riverpilot"
+    ? "http://127.0.0.1:20128/auth/callback?code=...&state=..."
+    : provider === "freecode"
     ? "http://127.0.0.1:20128/callback?code=...&state=..."
     : isXaiProvider
     ? "http://127.0.0.1:56121/callback?code=... or copied code"
@@ -997,7 +1005,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
                   Step 2: Paste the {provider === "xai" ? "callback URL or copied code" : isKimchiProvider ? "callback URL or copied token" : "callback URL"} here
                 </p>
                 <p className="text-xs text-text-muted mb-2">
-                  {provider === "freecode"
+                  {provider === "freecode" || provider === "riverpilot"
                     ? "After signing in, your browser goes to a 127.0.0.1 address that may not load — that is expected. Copy the full URL from the address bar and paste it here."
                     : provider === "xai"
                     ? "If xAI shows a code instead of redirecting, paste that code here."

@@ -5,6 +5,7 @@
  */
 import os from "node:os";
 import path from "node:path";
+import { riverPilotUserAgent } from "../riverPilotClient.js";
 
 export async function getFreePiUsage(c) {
   const token = c.apiKey || c.accessToken;
@@ -86,10 +87,10 @@ export async function getRiverPilotUsage(c) {
   try {
     const [modelsRes, offerRes] = await Promise.all([
       fetch("https://services.river.ai/river-pilot/v1/models", {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": await riverPilotUserAgent() },
       }),
       fetch("https://services.river.ai/river-pilot/v1/offer", {
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", "User-Agent": await riverPilotUserAgent() },
       }),
     ]);
     if (modelsRes.status === 401 || modelsRes.status === 403) {
