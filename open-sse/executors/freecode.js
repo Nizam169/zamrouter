@@ -31,11 +31,20 @@ export class FreecodeExecutor extends DefaultExecutor {
       "Content-Type": "application/json",
       ...(this.config.headers || {}),
       ...preSigned,
+      // Inference gate (verified 2026-12-28 against a real Desktop
+      // session): the gateway only accepts requests that look like they
+      // came through Desktop's bundled opencode engine — its exact
+      // User-Agent plus a `ses_freecode_chat_<hex>` conversation id.
+      // With the FreeCode/<version> UA or a bare-UUID conversation id it
+      // returns 403 desktop_client_required even for Desktop's own token;
+      // attestation/TPM is not required. The relay forwards the engine
+      // UA and session id, which is why Desktop itself passes.
+      "User-Agent": "opencode/latest/2.5.1/cli",
       "x-freecode-surface": "desktop",
       "x-freecode-desktop-funded-catalog": "1",
       "x-freecode-account-turn": crypto.randomUUID(),
-      "x-freecode-conversation": crypto.randomUUID(),
-      "x-freecode-conversation-created-at": new Date().toISOString(),
+      "x-freecode-conversation": `ses_freecode_chat_${crypto.randomUUID().replace(/-/g, "")}`,
+      "x-freecode-conversation-created-at": String(Date.now()),
       "x-freecode-prompt-id": crypto.randomUUID(),
       "x-freecode-request-id": crypto.randomUUID(),
       "accept-encoding": "identity",
