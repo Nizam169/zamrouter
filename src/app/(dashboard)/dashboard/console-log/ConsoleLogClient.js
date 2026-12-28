@@ -12,9 +12,12 @@ const LOG_LEVEL_COLORS = {
   DEBUG: "text-purple-700 dark:text-purple-400",
 };
 
-function colorLine(line) {
+function colorLine(entry) {
+  // Server sends { line, level } objects; tolerate plain strings too.
+  const line = typeof entry === "string" ? entry : entry?.line ?? "";
+  const level = typeof entry === "object" && entry?.level ? String(entry.level).toUpperCase() : null;
   const match = line.match(/\[(\w+)\]/g);
-  const levelTag = match ? match[1]?.replace(/\[|\]/g, "") : null;
+  const levelTag = level || (match ? match[1]?.replace(/\[|\]/g, "") : null);
   const color = LOG_LEVEL_COLORS[levelTag] || "text-green-600 dark:text-green-400";
   return <span className={color}>{line}</span>;
 }
@@ -39,7 +42,12 @@ export default function ConsoleLogClient() {
     es.onopen = () => setConnected(true);
 
     es.onmessage = (e) => {
-      const msg = JSON.parse(e.data);
+      let msg;
+      try {
+        msg = JSON.parse(e.data);
+      } catch {
+        return;
+      }
       if (msg.type === "init") {
         setLogs(msg.logs.slice(-CONSOLE_LOG_CONFIG.maxLines));
       } else if (msg.type === "line") {

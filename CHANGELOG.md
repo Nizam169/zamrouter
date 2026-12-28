@@ -1,3 +1,8 @@
+# v0.8.0 (2026-12-28)
+
+- Fixed the Console Log page crashing ("This page couldn't load") once any log line existed: the server sends `{ line, level }` entries but the page expected plain strings and called `.match` on objects. The page now renders entry objects (colored by level) and tolerates plain strings / malformed stream messages.
+- Theme, providers, and backend otherwise unchanged from v0.7.9.
+
 # v0.7.9 (2026-12-28)
 
 - Redesigned the Endpoint page API Keys section as Concept B "Compact List" (black-and-white, dark + light): compact require-API-key card with key icon and status dot, dense key rows with key icon, name + Active/Paused status, masked key with show/copy inline SVG icons, created-date and model-access chips, and a right-hand edit / pause-toggle / delete action column, plus a dashed "Add new key" button and a security footnote. All API key functionality (create, edit name/note/access/limits, pause/resume with confirmation, delete, show/copy, require-key toggle, remote-exposure warning) is unchanged.
