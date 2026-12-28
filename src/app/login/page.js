@@ -155,6 +155,7 @@ export default function LoginPage() {
     <div className="min-h-dvh flex items-center justify-center bg-bg lg-stage lg-app-shell p-4 relative overflow-hidden">
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
+          <img src="/logo.png" alt="ZamRouter logo" width={88} height={88} className="mx-auto mb-4 size-[88px] rounded-[24px] bg-white object-cover shadow-lg ring-1 ring-black/5 dark:ring-white/10" />
           <h1 className="text-3xl font-bold text-primary mb-2">ZamRouter</h1>
           <p className="text-text-muted">
             {samlAvailable

@@ -31,7 +31,7 @@ export default function HowItWorks() {
           {/* Step 2: ZamRouter Hub */}
           <div className="flex flex-col gap-6 relative group md:items-center md:text-center">
             <div className="w-24 h-24 rounded-2xl bg-[#1a1a1a] border-2 border-[#ededed] flex items-center justify-center shadow-[var(--shadow-soft)] z-10 mx-auto">
-              <span className="material-symbols-outlined text-4xl text-[#ededed] animate-pulse">hub</span>
+              <img src="/logo.png" alt="ZamRouter logo" width={64} height={64} className="size-16 rounded-2xl bg-white object-cover" />
             </div>
             <div>
               <h3 className="text-xl font-bold mb-2 text-[#ededed]">2. ZamRouter Hub</h3>

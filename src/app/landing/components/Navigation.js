@@ -16,9 +16,7 @@ export default function Navigation() {
           onClick={() => router.push("/")}
           aria-label="Navigate to home"
         >
-          <div className="size-8 rounded bg-linear-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white">
-            <span className="material-symbols-outlined text-[20px]">hub</span>
-          </div>
+          <img src="/logo.png" alt="ZamRouter logo" width={32} height={32} className="size-8 shrink-0 rounded-[9px] bg-white object-cover" />
           <h2 className="text-white text-xl font-bold tracking-tight">ZamRouter</h2>
         </button>
 

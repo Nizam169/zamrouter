@@ -2,6 +2,7 @@
 
 - Link-preview banner: sharing the ZamRouter URL now shows a 1200x630 Open Graph / Twitter banner (`/og-image.png`, also `/banner.png`) with the chibi anime logo, title, and feature pills in WhatsApp/Telegram/etc. Added `metadataBase`, Open Graph and Twitter card metadata.
 - Favicon, Apple touch icon, and PWA manifest icons now use the chibi anime logo (`/logo.png`, `/icons/icon-192.png`, `/icons/icon-512.png`).
+- Sidebar, login page, landing navigation/footer, and tray icon now show the chibi anime logo instead of the generic hub icon.
 - No provider, theme, or backend changes from v0.7.5.
 
 # v0.7.5 (2026-12-28)

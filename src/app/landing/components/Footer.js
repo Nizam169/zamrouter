@@ -8,9 +8,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-2">
             <div className="flex items-center gap-3 mb-6">
-              <div className="size-6 rounded bg-[#ededed] flex items-center justify-center text-white">
-                <span className="material-symbols-outlined text-[16px]">hub</span>
-              </div>
+              <img src="/logo.png" alt="ZamRouter logo" width={28} height={28} className="size-7 shrink-0 rounded-lg bg-white object-cover" />
               <h3 className="text-white text-lg font-bold">ZamRouter</h3>
             </div>
             <p className="text-white/50 text-sm max-w-xs mb-6">
