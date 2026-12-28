@@ -1,3 +1,8 @@
+# v0.7.1 (2026-12-28)
+
+- Theme/UI restored exactly to the ZamRouter v0.6.3 look (dashboard, providers pages, sidebar, globals, modals).
+- Backend stays on upstream 9router v0.6.5; providers and configured data (`~/.9router`) unchanged.
+
 # v0.7.0 (2026-12-28)
 
 - Synced with upstream 9router v0.6.5 (decolua/9router): model catalog refresh, new models/pricing, reasoning replay fixes, usage-by-key API, Jina Search, Antigravity PKCE sign-in, and the other v0.6.5 features and fixes listed below.
