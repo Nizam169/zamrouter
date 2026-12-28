@@ -1,3 +1,9 @@
+# v0.7.5 (2026-12-28)
+
+- Redesigned the Endpoint page as a black-and-white bento layout (dark + light, no orange/yellow; green only for status dots): header with Live pill, hero tile with real server uptime ring and real last-24h requests chart from usage data, Port/Uptime/Keys tiles, Local URL tile with Copy + Test (health ping with latency), Tunnel/Tailscale tiles with toggle switches and connecting/error states, and Public/Tailscale URL rows with Copy when connected. Existing sidebar navigation, tunnel/tailscale flows, security gates, and API key management are unchanged.
+- `/api/health` now also returns `uptimeSeconds` (process uptime).
+- Bundled provider helpers auto-start with the CLI so BitLLM and AntSeed work on a fresh install (previously "ECONNREFUSED 127.0.0.1:7778" / "buyer unreachable" unless the VPS helpers were running): BitLLM node on 127.0.0.1:7778 (official bitllm-org binary, pinned version, SHA256-verified, cached in the data dir; existing `~/.local/bin/bitllm` reused), AntSeed buyer on 127.0.0.1:8377 (`@antseed/cli` lazy-installed into the runtime dir) plus the bundled tools-fallback proxy on 127.0.0.1:8378. Helpers already running are left alone, failures only log a warning, helpers stop with ZamRouter, and `ZAMROUTER_NO_HELPERS=1` / `--no-helpers` disables auto-start. Helper identity/data is generated per-install under `<dataDir>/helpers/`; nothing user-specific is bundled.
+
 # v0.7.4 (2026-12-28)
 
 - Fixed Usage page look: restored the deployed v0.6.3 `zam-usage`/`zam-stat`/`zam-recent`/`zam-usage-flow` hook classes that the darkminimal CSS targets (they existed only in the VPS app markup, so the Usage page did not match the web).

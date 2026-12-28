@@ -14,7 +14,6 @@ import {
 } from "./endpointConstants";
 import { clientPingUrl, clientPingAny } from "./endpointPing";
 import useSettingsStore from "@/store/settingsStore";
-import EndpointRow from "./components/EndpointRow";
 import StatusAlert from "./components/StatusAlert";
 import Tooltip from "./components/Tooltip";
 import SecurityWarning from "./components/SecurityWarning";
@@ -771,6 +770,33 @@ export default function APIPageClient({ machineId }) {
     });
   };
 
+  const [chartData, setChartData] = useState([]);
+  const [uptimeSec, setUptimeSec] = useState(null);
+  const [testState, setTestState] = useState({ status: "idle", ms: null });
+
+  const runLocalTest = useCallback(async () => {
+    setTestState({ status: "testing", ms: null });
+    const t0 = performance.now();
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      const ms = Math.round(performance.now() - t0);
+      if (!res.ok) throw new Error("health check failed");
+      const data = await res.json().catch(() => ({}));
+      if (typeof data.uptimeSeconds === "number") setUptimeSec(data.uptimeSeconds);
+      setTestState({ status: "ok", ms });
+    } catch {
+      setTestState({ status: "error", ms: null });
+    }
+  }, []);
+
+  useEffect(() => {
+    runLocalTest();
+    fetch("/api/usage/chart?period=24h", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => { if (Array.isArray(d)) setChartData(d); })
+      .catch(() => {});
+  }, [runLocalTest]);
+
   const [baseUrl, setBaseUrl] = useState("/v1");
 
   // Hydration fix: Only access window on client side
@@ -790,275 +816,231 @@ export default function APIPageClient({ machineId }) {
   }
 
   const currentEndpoint = baseUrl;
+  const originUrl = baseUrl.replace(/\/v1$/, "");
+  const portLabel = (() => { try { return new URL(originUrl).port || "20128"; } catch { return "20128"; } })();
+  const fmtUptime = (sec) => {
+    if (sec == null) return "—";
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+    if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h`;
+    if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+    return `${m}m`;
+  };
+  const requests24h = chartData.reduce((a, b) => a + (b.requests || 0), 0);
+  const chartPoints = (() => {
+    const vals = chartData.map((b) => b.requests || 0);
+    if (!vals.length) return "";
+    const max = Math.max(...vals, 1);
+    return vals.map((v, i) => `${(i / Math.max(vals.length - 1, 1)) * 100},${34 - (v / max) * 30}`).join(" ");
+  })();
+  const ringFrac = uptimeSec == null ? 0 : Math.min(uptimeSec / 86400, 1);
+  const activeKeys = keys.filter((k) => k.isActive !== false).length;
+
+  const gateTunnel = () => {
+    if (isLoginUnsafe) { setTunnelStatus({ type: "error", message: `Security required: ${unsafeReason}` }); return; }
+    if (!requireApiKey) { setTunnelStatus({ type: "error", message: "Security required: Enable \"Require API key\" before activating the tunnel." }); return; }
+    setShowEnableTunnelModal(true);
+  };
+  const gateTs = () => {
+    if (isLoginUnsafe) { setTsStatus({ type: "error", message: `Security required: ${unsafeReason}` }); return; }
+    handleOpenTsModal();
+  };
+
+  const svcTile = ({ kind, icon, title, sub, enabled, loading, progress, reachable, everReachable, status, onToggle, extra }) => (
+    <div className={`zam-ep2-tile zam-ep2-svc zam-ep-${kind}`}>
+      <div className="zam-ep2-svc-top">
+        <span className="material-symbols-outlined zam-ep2-svc-icon" aria-hidden="true">{icon}</span>
+        {loading ? (
+          <span className="material-symbols-outlined animate-spin zam-ep2-spinner" aria-label="Connecting">progress_activity</span>
+        ) : (
+          <button type="button" role="switch" aria-checked={enabled} aria-label={`${title} ${enabled ? "on" : "off"}`}
+            className="zam-ep2-switch" onClick={onToggle}><span /></button>
+        )}
+      </div>
+      <p className="zam-ep2-svc-title">{title}</p>
+      <p className="zam-ep2-svc-sub">{sub}</p>
+      {loading ? (
+        <p className="zam-ep2-status"><span className="zam-ep2-dot zam-ep2-dot-live" />{progress || "Connecting… creating tunnel"}</p>
+      ) : enabled ? (
+        <p className="zam-ep2-status"><span className={`zam-ep2-dot ${reachable ? "zam-ep2-dot-live" : ""}`} />{reachable ? "Connected" : everReachable ? "Reconnecting…" : "Checking…"}</p>
+      ) : status?.type === "error" ? (
+        <p className="zam-ep2-status zam-ep2-status-error"><span className="material-symbols-outlined" aria-hidden="true">error</span>{status.message}</p>
+      ) : (
+        <p className="zam-ep2-status"><span className="zam-ep2-dot" />Disabled</p>
+      )}
+      {extra}
+    </div>
+  );
+
+  const urlRow = (label, url, copyId) => (
+    <div className="zam-ep2-tile zam-ep2-urlrow">
+      <div className="zam-ep2-urlrow-head">
+        <span className="zam-ep2-eyebrow">{label}</span>
+        <span className="zam-ep2-reach"><span className="zam-ep2-dot zam-ep2-dot-live" />Reachable</span>
+      </div>
+      <p className="zam-ep2-url">{url}</p>
+      <button type="button" className="zam-ep2-btn" onClick={() => copy(`${url}/v1`, copyId)}>
+        <span className="material-symbols-outlined" aria-hidden="true">{copied === copyId ? "check" : "content_copy"}</span>
+        {copied === copyId ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
 
   return (
-    <div className="zam-endpoint flex flex-col gap-8">
-      <h1 className="zam-ep-page-title">
-        <span className="zam-ep-page-icon material-symbols-outlined" aria-hidden="true">api</span>
-        Endpoint
-      </h1>
-      {/* Endpoint Card */}
-      <Card className="lg-pane zam-ep-card">
-        <h2 className="zam-ep-title text-lg font-semibold mb-4 flex items-center gap-2">
-          <span className="zam-ep-title-icon material-symbols-outlined text-primary">api</span>
-          API Endpoint
-        </h2>
+    <div className="zam-endpoint zam-ep2 flex flex-col gap-8">
+      <header className="zam-ep2-head">
+        <div>
+          <h1 className="zam-ep2-title">Endpoint</h1>
+          <p className="zam-ep2-subtitle">Local server · AI Router</p>
+        </div>
+        <span className="zam-ep2-live"><span className="zam-ep2-dot zam-ep2-dot-live" />Live</span>
+      </header>
 
-        {/* Endpoint rows */}
-        <div className="zam-ep-rows flex flex-col gap-2.5">
-          {/* Local */}
-          <EndpointRow
-            label="Local"
-            url={currentEndpoint}
-            copyId="local_url"
-            copied={copied}
-            onCopy={copy}
-          />
-          {/* Cloudflare Tunnel */}
-          <div className="zam-ep-row zam-ep-tunnel flex items-center gap-2">
-            <span className={`zam-ep-label flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
-              tunnelEnabled ? "text-primary zam-ep-on" : "text-text-muted"
-            }`}><span className="material-symbols-outlined zam-ep-label-icon" aria-hidden="true">cloud_upload</span>Tunnel<span className="material-symbols-outlined zam-mock-lock" aria-hidden="true">lock</span><span className="zam-mock-sub">Akses publik dari internet</span><span className="zam-mock-status">{tunnelEnabled ? "● Aktif" : "● Mati"}</span></span>
-            {tunnelEnabled && !tunnelLoading && tunnelReachable ? (
-              <>
-                <Input value={`${tunnelPublicUrl || tunnelUrl}/v1`} readOnly aria-label="Tunnel endpoint URL" className="flex-1 font-mono text-sm" inputClassName="h-9 py-0" />
-                <button
-                  type="button"
-                  aria-label="Copy tunnel URL"
-                  onClick={() => copy(`${tunnelPublicUrl || tunnelUrl}/v1`, "tunnel_url")}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
-                >
-                  <span className="material-symbols-outlined text-[18px]">{copied === "tunnel_url" ? "check" : "content_copy"}</span>
-                </button>
-                <button
-                  onClick={() => setShowDisableTunnelModal(true)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Disable Tunnel" aria-label="Disable tunnel"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : tunnelEnabled && !tunnelLoading && !tunnelReachable ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  {tunnelEverReachable ? "Tunnel reconnecting..." : "Tunnel checking..."}
-                </div>
-                <button
-                  onClick={() => setShowDisableTunnelModal(true)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Disable Tunnel" aria-label="Disable tunnel"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : tunnelLoading ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  {tunnelProgress || "Creating tunnel..."}
-                </div>
-                <button
-                  onClick={() => { setTunnelLoading(false); setTunnelProgress(""); }}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Stop" aria-label="Stop"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : tunnelStatus?.type === "error" ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
-                  <span className="material-symbols-outlined text-sm">error</span>
-                  {tunnelStatus.message}
-                </div>
-                <Button size="md" variant="primary" icon="cloud_upload" className="lg-btn-compact" onClick={() => setShowEnableTunnelModal(true)}>Enable</Button>
-              </>
-            ) : tunnelChecking ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  Checking...
-                </div>
-                <button
-                  onClick={() => setTunnelChecking(false)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Stop" aria-label="Stop"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : (
-              <Button
-                size="md"
-                variant="primary"
-                icon="cloud_upload"
-                className="lg-btn-compact"
-                onClick={() => {
-                  if (isLoginUnsafe) {
-                    setTunnelStatus({ type: "error", message: `Security required: ${unsafeReason}` });
-                    return;
-                  }
-                  if (!requireApiKey) {
-                    setTunnelStatus({ type: "error", message: "Security required: Enable \"Require API key\" before activating the tunnel." });
-                    return;
-                  }
-                  setShowEnableTunnelModal(true);
-                }}
-              >
-                Enable
-              </Button>
-            )}
+      {/* Hero bento */}
+      <section className="zam-ep2-tile zam-ep2-hero">
+        <div className="zam-ep2-hero-top">
+          <div className="zam-ep2-ring" role="img" aria-label={`Uptime ${fmtUptime(uptimeSec)}`}>
+            <svg viewBox="0 0 80 80">
+              <circle className="zam-ep2-ring-bg" cx="40" cy="40" r="34" />
+              <circle className="zam-ep2-ring-fg" cx="40" cy="40" r="34"
+                strokeDasharray={`${ringFrac * 213.6} 213.6`} />
+            </svg>
+            <div className="zam-ep2-ring-label"><strong>{fmtUptime(uptimeSec)}</strong><span>Uptime</span></div>
           </div>
-          {/* Tailscale */}
-          <div className="zam-ep-row zam-ep-ts flex items-center gap-2">
-            <span className={`zam-ep-label flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
-              tsEnabled ? "text-primary zam-ep-on" : "text-text-muted"
-            }`}><span className="material-symbols-outlined zam-ep-label-icon" aria-hidden="true">vpn_lock</span>Tailscale<span className="material-symbols-outlined zam-mock-lock" aria-hidden="true">lock</span><span className="zam-mock-sub">Akses privat antarperangkatmu</span><span className="zam-mock-status">{tsEnabled ? "● Aktif" : "● Mati"}</span></span>
-            {tsEnabled && !tsLoading && tsReachable ? (
-              <>
-                <Input value={`${tsUrl}/v1`} readOnly aria-label="Tailscale endpoint URL" className="flex-1 font-mono text-sm" inputClassName="h-9 py-0" />
-                <button
-                  type="button"
-                  aria-label="Copy Tailscale URL"
-                  onClick={() => copy(`${tsUrl}/v1`, "ts_url")}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
-                >
-                  <span className="material-symbols-outlined text-[18px]">{copied === "ts_url" ? "check" : "content_copy"}</span>
-                </button>
-                <button
-                  onClick={() => setShowDisableTsModal(true)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Disable Tailscale" aria-label="Disable Tailscale"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : tsEnabled && !tsLoading && !tsReachable ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  {tsEverReachable ? "Tailscale reconnecting..." : "Tailscale checking..."}
-                </div>
-                <button
-                  onClick={() => setShowDisableTsModal(true)}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Disable Tailscale" aria-label="Disable Tailscale"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : (tsLoading || tsConnecting) ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  {tsProgress || "Connecting..."}
-                </div>
-                {tsAuthUrl && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon="open_in_new"
-                    onClick={() => window.open(tsAuthUrl, "tailscale_auth", "width=600,height=700,noopener,noreferrer")}
-                  >
-                    {tsAuthLabel || "Open"}
-                  </Button>
-                )}
-                <button
-                  onClick={() => { setTsLoading(false); setTsConnecting(false); setTsProgress(""); clearUserAuth(); }}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10"
-                  title="Stop" aria-label="Stop"
-                >
-                  <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
-                </button>
-              </>
-            ) : tsStatus?.type === "error" ? (
-              <>
-                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
-                  <span className="material-symbols-outlined text-sm">error</span>
-                  {tsStatus.message}
-                </div>
-                <Button size="md" variant="primary" icon="vpn_lock" className="lg-btn-compact" onClick={handleOpenTsModal}>Enable</Button>
-              </>
-            ) : (
-              <Button
-                size="md"
-                variant="primary"
-                icon="vpn_lock"
-                onClick={() => {
-                  if (isLoginUnsafe) {
-                    setTsStatus({ type: "error", message: `Security required: ${unsafeReason}` });
-                    return;
-                  }
-                  handleOpenTsModal();
-                }}
-                className="lg-btn-compact bg-linear-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white!"
-              >
-                Enable
-              </Button>
-            )}
+          <div>
+            <p className="zam-ep2-hero-title">All systems operational</p>
+            <p className="zam-ep2-hero-sub">Listening on localhost</p>
+            <p className="zam-ep2-status"><span className="zam-ep2-dot zam-ep2-dot-live" />Healthy</p>
           </div>
         </div>
+        <div className="zam-ep2-chart">
+          <div className="zam-ep2-chart-head">
+            <span>Requests</span>
+            <span className="zam-ep2-chart-meta">Last 24h · {requests24h.toLocaleString()}</span>
+          </div>
+          {chartPoints ? (
+            <svg className="zam-ep2-chart-svg" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true">
+              <polygon className="zam-ep2-chart-area" points={`0,36 ${chartPoints} 100,36`} />
+              <polyline className="zam-ep2-chart-line" points={chartPoints} />
+            </svg>
+          ) : (
+            <p className="zam-ep2-chart-empty">No requests in the last 24h</p>
+          )}
+          <div className="zam-ep2-chart-axis"><span>-24h</span><span>-18h</span><span>-12h</span><span>-6h</span><span>Now</span></div>
+        </div>
+      </section>
 
-        {/* Pre-enable security gate banner */}
-        {isLoginUnsafe && !tunnelEnabled && !tsEnabled && (
-          <div className="mt-4">
+      {/* Stat tiles */}
+      <section className="zam-ep2-stats">
+        <div className="zam-ep2-tile zam-ep2-stat">
+          <span className="zam-ep2-eyebrow">Port</span>
+          <strong>{portLabel}</strong>
+          <span className="zam-ep2-stat-sub">localhost</span>
+        </div>
+        <div className="zam-ep2-tile zam-ep2-stat">
+          <span className="zam-ep2-eyebrow">Uptime</span>
+          <strong>{fmtUptime(uptimeSec)}</strong>
+          <span className="zam-ep2-stat-sub">since start</span>
+        </div>
+        <div className="zam-ep2-tile zam-ep2-stat">
+          <span className="zam-ep2-eyebrow">Keys</span>
+          <strong>{activeKeys} active</strong>
+          <span className="zam-ep2-stat-sub">{keys.length} total</span>
+        </div>
+      </section>
+
+      {/* Local URL */}
+      <section className="zam-ep2-tile zam-ep2-urlrow">
+        <div className="zam-ep2-urlrow-head">
+          <span className="zam-ep2-eyebrow">Local URL</span>
+          <span className="zam-ep2-reach">
+            <span className={`zam-ep2-dot ${testState.status === "ok" ? "zam-ep2-dot-live" : ""}`} />
+            {testState.status === "ok" ? `Reachable${testState.ms != null ? ` · ${testState.ms} ms` : ""}` : testState.status === "testing" ? "Testing…" : testState.status === "error" ? "Unreachable" : "—"}
+          </span>
+        </div>
+        <p className="zam-ep2-url">{originUrl}</p>
+        <div className="zam-ep2-btnrow">
+          <button type="button" className="zam-ep2-btn" onClick={() => copy(currentEndpoint, "local_url")}>
+            <span className="material-symbols-outlined" aria-hidden="true">{copied === "local_url" ? "check" : "content_copy"}</span>
+            {copied === "local_url" ? "Copied" : "Copy"}
+          </button>
+          <button type="button" className="zam-ep2-btn" onClick={runLocalTest} disabled={testState.status === "testing"}>
+            <span className={`material-symbols-outlined ${testState.status === "testing" ? "animate-spin" : ""}`} aria-hidden="true">{testState.status === "testing" ? "progress_activity" : "monitor_heart"}</span>
+            Test
+          </button>
+        </div>
+      </section>
+
+      {/* Tunnel + Tailscale tiles */}
+      <section className="zam-ep2-svcs">
+        {svcTile({
+          kind: "tunnel", icon: "cloud_upload", title: "Tunnel", sub: "Akses publik dari internet",
+          enabled: tunnelEnabled, loading: tunnelLoading || tunnelChecking,
+          progress: tunnelChecking && !tunnelLoading ? "Checking…" : tunnelProgress || "Connecting… creating tunnel",
+          reachable: tunnelReachable, everReachable: tunnelEverReachable, status: tunnelStatus,
+          onToggle: () => (tunnelEnabled ? setShowDisableTunnelModal(true) : gateTunnel()),
+        })}
+        {svcTile({
+          kind: "ts", icon: "vpn_lock", title: "Tailscale", sub: "Akses privat antarperangkatmu",
+          enabled: tsEnabled, loading: tsLoading || tsConnecting,
+          progress: tsProgress || "Connecting…",
+          reachable: tsReachable, everReachable: tsEverReachable, status: tsStatus,
+          onToggle: () => (tsEnabled ? setShowDisableTsModal(true) : gateTs()),
+          extra: tsAuthUrl ? (
+            <button type="button" className="zam-ep2-btn zam-ep2-authbtn"
+              onClick={() => window.open(tsAuthUrl, "tailscale_auth", "width=600,height=700,noopener,noreferrer")}>
+              <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              {tsAuthLabel || "Open"}
+            </button>
+          ) : null,
+        })}
+      </section>
+
+      {tunnelEnabled && (tunnelPublicUrl || tunnelUrl) && urlRow("Public URL", tunnelPublicUrl || tunnelUrl, "tunnel_url")}
+      {tsEnabled && tsUrl && urlRow("Tailscale URL", tsUrl, "ts_url")}
+
+      {tunnelStatus?.type === "success" && <StatusAlert status={tunnelStatus} className="zam-ep2-alert" />}
+      {tsStatus && tsStatus.type !== "error" && <StatusAlert status={tsStatus} className="zam-ep2-alert" />}
+
+      {isLoginUnsafe && !tunnelEnabled && !tsEnabled && (
+        <SecurityWarning message={unsafeReason} action={{ label: "Open settings", href: "/dashboard/profile" }} />
+      )}
+      {(tunnelEnabled || tsEnabled) && (
+        <div className="flex flex-col gap-2">
+          {!requireApiKey && (
             <SecurityWarning
-              message={unsafeReason}
-              action={{ label: "Open settings", href: "/dashboard/profile" }}
+              message="Require API key is disabled — your endpoint is publicly accessible without authentication."
+              action={{ label: "Enable", href: "#require-api-key" }}
             />
-          </div>
-        )}
-
-        {/* Security warnings when tunnel or tailscale is active */}
-        {(tunnelEnabled || tsEnabled) && (
-          <div className="mt-4 flex flex-col gap-2">
-            {!requireApiKey && (
-              <SecurityWarning
-                message="Require API key is disabled — your endpoint is publicly accessible without authentication."
-                action={{ label: "Enable", href: "#require-api-key" }}
-              />
-            )}
-            {(!requireLogin || !hasPassword) && (
-              <SecurityWarning
-                message={
-                  !requireLogin
-                    ? "Require login is disabled — anyone can access your dashboard via tunnel."
-                    : "Dashboard uses the default password — change it in Profile settings."
-                }
-                action={{
-                  label: !requireLogin ? "Enable" : "Change password",
-                  href: "/dashboard/profile",
-                }}
-              />
-            )}
-          </div>
-        )}
-
-        {/* Tunnel dashboard access option */}
-        {(tunnelEnabled || tsEnabled) && (
-          <div className="mt-4 pt-4 border-t border-border flex items-center gap-3">
-            <Toggle
-              checked={tunnelDashboardAccess}
-              onChange={() => handleTunnelDashboardAccess(!tunnelDashboardAccess)}
+          )}
+          {(!requireLogin || !hasPassword) && (
+            <SecurityWarning
+              message={!requireLogin
+                ? "Require login is disabled — anyone can access your dashboard via tunnel."
+                : "Dashboard uses the default password — change it in Profile settings."}
+              action={{ label: !requireLogin ? "Enable" : "Change password", href: "/dashboard/profile" }}
             />
-            <div className="flex items-center gap-1.5">
-              <p className="font-medium text-sm">Allow dashboard access via tunnel</p>
-              <Tooltip text="When enabled, the dashboard can be accessed through your tunnel or Tailscale URL (login still required). When disabled, dashboard access via tunnel/Tailscale is completely blocked." />
-            </div>
+          )}
+        </div>
+      )}
+      {(tunnelEnabled || tsEnabled) && (
+        <div className="zam-ep2-tile zam-ep2-dashaccess">
+          <Toggle checked={tunnelDashboardAccess} onChange={() => handleTunnelDashboardAccess(!tunnelDashboardAccess)} />
+          <div className="flex items-center gap-1.5">
+            <p className="font-medium text-sm">Allow dashboard access via tunnel</p>
+            <Tooltip text="When enabled, the dashboard can be accessed through your tunnel or Tailscale URL (login still required). When disabled, dashboard access via tunnel/Tailscale is completely blocked." />
           </div>
-        )}
-      </Card>
+        </div>
+      )}
 
       {/* API Keys */}
-      <Card id="require-api-key" className="lg-pane zam-ep-card">
+      <Card id="require-api-key" className="lg-pane zam-ep-card zam-ep2-keys">
         <div className="zam-ep-keys-head flex items-center justify-between mb-4">
           <h2 className="zam-ep-title text-lg font-semibold flex items-center gap-2">
             <span className="zam-ep-title-icon material-symbols-outlined text-primary">vpn_key</span>
-            API Keys
+            API Keys <span className="zam-ep2-count">{keys.length}</span>
           </h2>
           {keys.length > 0 && (
-            <Button icon="add" onClick={() => setShowAddModal(true)}>
+            <Button icon="add" className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
               Create Key
             </Button>
           )}
@@ -1085,12 +1067,12 @@ export default function APIPageClient({ machineId }) {
 
         {keys.length === 0 ? (
           <div className="zam-ep-empty text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full zam-ep2-empty-icon mb-4">
               <span className="material-symbols-outlined text-[32px]">vpn_key</span>
             </div>
             <p className="text-text-main font-medium mb-1">No API keys yet</p>
             <p className="text-sm text-text-muted mb-4">Create your first API key to get started</p>
-            <Button icon="add" onClick={() => setShowAddModal(true)}>
+            <Button icon="add" className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
               Create Key
             </Button>
           </div>
@@ -1105,7 +1087,7 @@ export default function APIPageClient({ machineId }) {
                   <div className="flex min-w-0 items-center gap-2">
                     <p className="zam-ep-keyname truncate text-sm font-medium">{key.name}</p>
                     {key.isActive === false && (
-                      <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-600 dark:text-orange-400">Paused</span>
+                      <span className="rounded-full zam-ep2-paused px-2 py-0.5 text-[10px] font-medium">Paused</span>
                     )}
                     <KeyLimitBadge status={key.limitStatus} />
                   </div>
@@ -1174,7 +1156,7 @@ export default function APIPageClient({ machineId }) {
                     type="button"
                     aria-label={`Delete API key ${key.name}`}
                     onClick={() => handleDeleteKey(key.id)}
-                    className="flex size-8 items-center justify-center rounded-full text-red-500 opacity-100 transition-all hover:bg-red-500/10 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                    className="flex size-8 items-center justify-center rounded-full zam-ep2-delete opacity-100 transition-all hover:bg-black/5 dark:hover:bg-white/5 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                   >
                     <span className="material-symbols-outlined text-[18px]">delete</span>
                   </button>
@@ -1281,11 +1263,11 @@ export default function APIPageClient({ machineId }) {
         onClose={() => setCreatedKey(null)}
       >
         <div className="flex flex-col gap-4">
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-            <p className="text-sm text-yellow-800 dark:text-yellow-200 mb-2 font-medium">
+          <div className="zam-ep2-note border rounded-lg p-4">
+            <p className="text-sm zam-ep2-note-title mb-2 font-medium">
               Save this key now!
             </p>
-            <p className="text-sm text-yellow-600 dark:text-yellow-300">
+            <p className="text-sm zam-ep2-note-text">
               Store this key securely. You can view or copy it later from the API Keys list.
             </p>
           </div>
@@ -1318,7 +1300,7 @@ export default function APIPageClient({ machineId }) {
         <div className="flex flex-col gap-4">
           <div className="bg-surface-2 border border-border-subtle rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-primary">cloud_upload</span>
+              <span className="material-symbols-outlined zam-ep2-modal-icon">cloud_upload</span>
               <div>
                 <p className="text-sm text-text-main font-medium mb-1">
                   Cloudflare Tunnel
@@ -1333,7 +1315,7 @@ export default function APIPageClient({ machineId }) {
           <div className="grid grid-cols-2 gap-3">
             {TUNNEL_BENEFITS.map((benefit) => (
               <div key={benefit.title} className="flex flex-col items-center text-center p-3 rounded-lg bg-sidebar/50">
-                <span className="material-symbols-outlined text-xl text-primary mb-1">{benefit.icon}</span>
+                <span className="material-symbols-outlined text-xl zam-ep2-modal-icon mb-1">{benefit.icon}</span>
                 <p className="text-xs font-semibold">{benefit.title}</p>
                 <p className="text-xs text-text-muted">{benefit.desc}</p>
               </div>
@@ -1434,7 +1416,7 @@ export default function APIPageClient({ machineId }) {
             </div>
           )}
 
-          {tsStatus && <StatusAlert status={tsStatus} />}
+          {tsStatus && <StatusAlert status={tsStatus} className="zam-ep2-alert" />}
         </div>
       </Modal>
 

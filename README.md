@@ -76,6 +76,8 @@ zamrouter
 
 The dashboard opens at `http://localhost:20128`.
 
+> **BitLLM & AntSeed helpers:** these free providers need local helper services, so ZamRouter auto-starts them with the CLI — BitLLM node on `127.0.0.1:7778` (official binary downloaded once, checksum-verified, cached in the data dir), AntSeed buyer on `127.0.0.1:8377` (`@antseed/cli` installed once into the runtime dir) and its tools proxy on `127.0.0.1:8378`. Helpers already running are left alone and they stop with ZamRouter. Disable with `ZAMROUTER_NO_HELPERS=1` or `zamrouter --no-helpers`.
+
 **2. Connect a provider**
 
 Open **Dashboard → Providers**, then connect an account with OAuth/device login where supported, add an API key, or start with a free provider that needs no signup.

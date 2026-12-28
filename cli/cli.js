@@ -177,6 +177,7 @@ Options:
   -n, --no-browser    Don't open browser automatically
   -l, --log           Show server logs (default: hidden)
   -t, --tray          Run in system tray mode (background)
+  --no-helpers        Do not auto-start BitLLM/AntSeed provider helpers
   --skip-update       Skip auto-update check
   -h, --help          Show this help message
   -v, --version       Show version
@@ -644,6 +645,9 @@ const MAX_RESTARTS = 2;
 const RESTART_RESET_MS = 30000; // Reset counter if alive > 30s
 
 function startServer(updatePromise) {
+  // Auto-start BitLLM/AntSeed provider helpers in the background (best-effort,
+  // never blocks or crashes the main server; ZAMROUTER_NO_HELPERS=1 disables).
+  try { require("./src/cli/helpers").startHelpers(getAppDataDir()); } catch (e) { console.log(`[helpers] ⚠ ${e.message}`); }
   // Accept either a Promise (parallel update check) or a resolved value.
   const latestVersionPromise = Promise.resolve(updatePromise);
   const displayHost = getDisplayHost();
@@ -708,6 +712,8 @@ function startServer(updatePromise) {
       killProxyByPidFile();
       // Kill cloudflared/tailscale via PID file (only this app's tunnel)
       killTunnelByPidFile();
+      // Stop provider helpers we started
+      try { require("./src/cli/helpers").stopHelpers(); } catch (e) { }
       // Kill server process directly
       if (server.pid) {
         process.kill(server.pid, "SIGKILL");
