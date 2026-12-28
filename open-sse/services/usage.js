@@ -34,6 +34,7 @@ import { getSyntheticUsage } from "./usage/synthetic.js";
 import { getGoogleAiPlanUsage } from "./usage/google-ai-plan.js";
 import { getDeepRelayUsage } from "./usage/deeprelay.js";
 import { getOpenDesignUsage } from "./usage/opendesign.js";
+import { getFreePiUsage, getAdcodeUsage, getRiverPilotUsage, getAntSeedUsage } from "./usage/zamrouter.js";
 import {
   getIflowUsage,
   getOllamaUsage,
@@ -90,6 +91,11 @@ const USAGE_HANDLERS = {
   // OAuth WorkOS JWT (workos: prefix) or plain ClinePass API key — same usage-limits URL.
   clinepass: (c) => getClinepassUsage(c.accessToken, c.apiKey, c.proxyOptions),
   // These upstreams publish no quota endpoint for third-party clients.
+  // ZamRouter custom providers (deployed v0.6.3 handlers)
+  freepi: (c) => getFreePiUsage(c),
+  adcode: (c) => getAdcodeUsage(c),
+  riverpilot: (c) => getRiverPilotUsage(c),
+  antseed: () => getAntSeedUsage(),
   chatgpt: () => ({
     message: "OpenAI exposes no quota API for Sign in with ChatGPT. Check plan usage at https://chatgpt.com/settings/usage.",
   }),

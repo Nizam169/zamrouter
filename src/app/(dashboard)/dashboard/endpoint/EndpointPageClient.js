@@ -782,7 +782,7 @@ export default function APIPageClient({ machineId }) {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-8">
+      <div className="zam-endpoint flex flex-col gap-8">
         <CardSkeleton />
         <CardSkeleton />
       </div>
@@ -792,16 +792,20 @@ export default function APIPageClient({ machineId }) {
   const currentEndpoint = baseUrl;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="zam-endpoint flex flex-col gap-8">
+      <h1 className="zam-ep-page-title">
+        <span className="zam-ep-page-icon material-symbols-outlined" aria-hidden="true">api</span>
+        Endpoint
+      </h1>
       {/* Endpoint Card */}
-      <Card className="lg-pane">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary">api</span>
+      <Card className="lg-pane zam-ep-card">
+        <h2 className="zam-ep-title text-lg font-semibold mb-4 flex items-center gap-2">
+          <span className="zam-ep-title-icon material-symbols-outlined text-primary">api</span>
           API Endpoint
         </h2>
 
         {/* Endpoint rows */}
-        <div className="flex flex-col gap-2.5">
+        <div className="zam-ep-rows flex flex-col gap-2.5">
           {/* Local */}
           <EndpointRow
             label="Local"
@@ -811,10 +815,10 @@ export default function APIPageClient({ machineId }) {
             onCopy={copy}
           />
           {/* Cloudflare Tunnel */}
-          <div className="flex items-center gap-2">
-            <span className={`flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
-              tunnelEnabled ? "text-primary" : "text-text-muted"
-            }`}>Tunnel</span>
+          <div className="zam-ep-row zam-ep-tunnel flex items-center gap-2">
+            <span className={`zam-ep-label flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
+              tunnelEnabled ? "text-primary zam-ep-on" : "text-text-muted"
+            }`}><span className="material-symbols-outlined zam-ep-label-icon" aria-hidden="true">cloud_upload</span>Tunnel<span className="material-symbols-outlined zam-mock-lock" aria-hidden="true">lock</span><span className="zam-mock-sub">Akses publik dari internet</span><span className="zam-mock-status">{tunnelEnabled ? "● Aktif" : "● Mati"}</span></span>
             {tunnelEnabled && !tunnelLoading && tunnelReachable ? (
               <>
                 <Input value={`${tunnelPublicUrl || tunnelUrl}/v1`} readOnly aria-label="Tunnel endpoint URL" className="flex-1 font-mono text-sm" inputClassName="h-9 py-0" />
@@ -836,7 +840,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tunnelEnabled && !tunnelLoading && !tunnelReachable ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                   {tunnelEverReachable ? "Tunnel reconnecting..." : "Tunnel checking..."}
                 </div>
@@ -850,7 +854,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tunnelLoading ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                   {tunnelProgress || "Creating tunnel..."}
                 </div>
@@ -864,7 +868,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tunnelStatus?.type === "error" ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
                   <span className="material-symbols-outlined text-sm">error</span>
                   {tunnelStatus.message}
                 </div>
@@ -872,7 +876,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tunnelChecking ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                   Checking...
                 </div>
@@ -907,10 +911,10 @@ export default function APIPageClient({ machineId }) {
             )}
           </div>
           {/* Tailscale */}
-          <div className="flex items-center gap-2">
-            <span className={`flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
-              tsEnabled ? "text-primary" : "text-text-muted"
-            }`}>Tailscale</span>
+          <div className="zam-ep-row zam-ep-ts flex items-center gap-2">
+            <span className={`zam-ep-label flex h-9 shrink-0 items-center text-xs font-mono min-w-[88px] ${
+              tsEnabled ? "text-primary zam-ep-on" : "text-text-muted"
+            }`}><span className="material-symbols-outlined zam-ep-label-icon" aria-hidden="true">vpn_lock</span>Tailscale<span className="material-symbols-outlined zam-mock-lock" aria-hidden="true">lock</span><span className="zam-mock-sub">Akses privat antarperangkatmu</span><span className="zam-mock-status">{tsEnabled ? "● Aktif" : "● Mati"}</span></span>
             {tsEnabled && !tsLoading && tsReachable ? (
               <>
                 <Input value={`${tsUrl}/v1`} readOnly aria-label="Tailscale endpoint URL" className="flex-1 font-mono text-sm" inputClassName="h-9 py-0" />
@@ -932,7 +936,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tsEnabled && !tsLoading && !tsReachable ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-amber-300 bg-amber-500/5 px-3 text-sm text-amber-600 dark:border-amber-800 dark:text-amber-400">
                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                   {tsEverReachable ? "Tailscale reconnecting..." : "Tailscale checking..."}
                 </div>
@@ -946,7 +950,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : (tsLoading || tsConnecting) ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-text-muted">
                   <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
                   {tsProgress || "Connecting..."}
                 </div>
@@ -970,7 +974,7 @@ export default function APIPageClient({ machineId }) {
               </>
             ) : tsStatus?.type === "error" ? (
               <>
-                <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
+                <div className="zam-ep-state flex h-9 flex-1 items-center gap-2 rounded-lg border border-red-300 bg-red-500/5 px-3 text-sm text-red-600 dark:border-red-800 dark:text-red-400">
                   <span className="material-symbols-outlined text-sm">error</span>
                   {tsStatus.message}
                 </div>
@@ -1047,10 +1051,10 @@ export default function APIPageClient({ machineId }) {
       </Card>
 
       {/* API Keys */}
-      <Card id="require-api-key" className="lg-pane">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary">vpn_key</span>
+      <Card id="require-api-key" className="lg-pane zam-ep-card">
+        <div className="zam-ep-keys-head flex items-center justify-between mb-4">
+          <h2 className="zam-ep-title text-lg font-semibold flex items-center gap-2">
+            <span className="zam-ep-title-icon material-symbols-outlined text-primary">vpn_key</span>
             API Keys
           </h2>
           {keys.length > 0 && (
@@ -1060,7 +1064,7 @@ export default function APIPageClient({ machineId }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
+        <div className="zam-ep-require flex items-center justify-between pb-4 mb-4 border-b border-border">
           <div>
             <p className="font-medium">Require API key</p>
             <p className="text-sm text-text-muted">
@@ -1080,7 +1084,7 @@ export default function APIPageClient({ machineId }) {
         )}
 
         {keys.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="zam-ep-empty text-center py-12">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
               <span className="material-symbols-outlined text-[32px]">vpn_key</span>
             </div>
@@ -1091,22 +1095,22 @@ export default function APIPageClient({ machineId }) {
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col">
+          <div className="zam-ep-keylist flex flex-col">
             {keys.map((key) => (
               <div
                 key={key.id}
-                className={`group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-3.5 border-b border-black/[0.03] dark:border-white/[0.03] last:border-b-0 ${key.isActive === false ? "opacity-60" : ""}`}
+                className={`zam-ep-key group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-3.5 border-b border-black/[0.03] dark:border-white/[0.03] last:border-b-0 ${key.isActive === false ? "opacity-60" : ""}`}
               >
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-sm font-medium">{key.name}</p>
+                    <p className="zam-ep-keyname truncate text-sm font-medium">{key.name}</p>
                     {key.isActive === false && (
                       <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-600 dark:text-orange-400">Paused</span>
                     )}
                     <KeyLimitBadge status={key.limitStatus} />
                   </div>
                   <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
-                    <code className="min-w-0 break-all font-mono text-xs text-text-muted">
+                    <code className="zam-ep-keycode min-w-0 break-all font-mono text-xs text-text-muted">
                       {visibleKeys.has(key.id) ? key.key : maskKey(key.key)}
                     </code>
                     <div className="flex shrink-0 items-center">
@@ -1137,7 +1141,7 @@ export default function APIPageClient({ machineId }) {
                     <p className="mt-1.5 truncate text-xs text-text-muted" title={key.note}>{key.note}</p>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="zam-ep-keyactions flex items-center gap-1.5">
                   <button
                     type="button"
                     aria-label={`Edit API key ${key.name}`}
@@ -1175,7 +1179,7 @@ export default function APIPageClient({ machineId }) {
                     <span className="material-symbols-outlined text-[18px]">delete</span>
                   </button>
                 </div>
-                <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <div className="zam-ep-keymeta col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   <span className="text-xs text-text-muted">
                     Created {new Date(key.createdAt).toLocaleDateString()}
                   </span>

@@ -152,7 +152,8 @@ export async function GET(request, { params }) {
     const isApikeyAuth =
       connection.authType === "apikey" || connection.authType === "api_key";
     const isApikeyEligible =
-      isApikeyAuth && USAGE_APIKEY_PROVIDERS.includes(connection.provider);
+      (isApikeyAuth || connection.authType === "none" || !connection.authType) &&
+      USAGE_APIKEY_PROVIDERS.includes(connection.provider);
     // Lease connections borrow the desktop app's token inside the usage handler.
     const isLease = isLeaseConnection(connection);
 

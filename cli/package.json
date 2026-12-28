@@ -1,6 +1,6 @@
 {
   "name": "zamrouter",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "ZamRouter CLI - Start and manage ZamRouter server",
   "bin": {
     "zamrouter": "./cli.js"

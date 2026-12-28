@@ -1,3 +1,10 @@
+# v0.7.4 (2026-12-28)
+
+- Fixed Usage page look: restored the deployed v0.6.3 `zam-usage`/`zam-stat`/`zam-recent`/`zam-usage-flow` hook classes that the darkminimal CSS targets (they existed only in the VPS app markup, so the Usage page did not match the web).
+- Same audit/fix for Endpoint (`zam-endpoint`/`zam-ep-*`, page title, Tunnel/Tailscale label icons/status), Agent Skills (`zam-sk-*`, title header, Indonesian labels), and Proxy Pools root/actions/list classes.
+- Fixed Quota Tracker for ZamRouter custom providers: restored deployed usage handlers for FreePi (`/me/stats` credits), ADCode (session/weekly/free tokens), River Pilot (launch offer), and AntSeed (free allowance from local buyer + usage history), which were missing so quota showed "Usage API not implemented"; no-auth usage connections (AntSeed) are now accepted by the quota endpoint.
+- Custom providers and 9router v0.6.5 backend otherwise unchanged.
+
 # v0.7.3 (2026-12-28)
 
 - Fixed theme: restored the deployed v0.6.3 darkminimal CSS override (flat black/white, no glass/wallpaper) that existed only in the VPS app bundle and was missing from the repo, so 0.7.0-0.7.2 incorrectly showed the brown glass/doodle look.
