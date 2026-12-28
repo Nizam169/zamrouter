@@ -40,6 +40,7 @@ import { ClaudeExecutor } from "./claude.js";
 import { MinimaxCodeExecutor } from "./minimax-code.js";
 import { DevinCliExecutor } from "./devin-cli.js";
 import { MistralExecutor } from "./mistral.js";
+import { FreecodeExecutor } from "./freecode.js";
 
 const executors = {
   antigravity: new AntigravityExecutor(),
@@ -90,6 +91,7 @@ const executors = {
   "minimax-code-global": new MinimaxCodeExecutor("minimax-code-global"),
   "devin-cli": new DevinCliExecutor(),
   mistral: new MistralExecutor(),
+  freecode: new FreecodeExecutor(),
   bedrock: new BedrockExecutor(),
   br: new BedrockExecutor(), // Alias for bedrock
   // Second Bedrock entry for xAI's Grok, which speaks OpenAI Chat Completions rather than the

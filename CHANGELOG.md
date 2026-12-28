@@ -1,3 +1,8 @@
+# v0.7.7 (2026-12-28)
+
+- New provider: **Freecode** (`freecode`, alias `fc`) with the official freecode logo. Sponsor-funded free models from freecode.sh via device-code sign-in: add the provider in the dashboard, open https://freecode.sh/activate, enter the code, and your daily allowance is used. Models: `fc/free` (DeepSeek 4.1 Flash), `fc/muse-ember` (Muse Ember 1.1), `fc/gemini-neon` (Gemini Helium). Includes DPoP-bound OAuth + token refresh, Quota Tracker daily-allowance usage, and provider test. No helper process needed (pure HTTPS, works on VPS and Termux). Note: freecode has no public API, so this uses the same internal API as freecode Desktop and may need updates if upstream changes it.
+- Theme/UI and other providers unchanged from v0.7.6.
+
 # v0.7.6 (2026-12-28)
 
 - Link-preview banner: sharing the ZamRouter URL now shows a 1200x630 Open Graph / Twitter banner (`/og-image.png`, also `/banner.png`) with the chibi anime logo, title, and feature pills in WhatsApp/Telegram/etc. Added `metadataBase`, Open Graph and Twitter card metadata.

@@ -160,6 +160,7 @@ import p163 from "./antseed.js";
 import p164 from "./bitllm.js";
 import p165 from "./freepi.js";
 import p166 from "./riverpilot.js";
+import p167 from "./freecode.js";
 
 export default [
   p0,
@@ -321,4 +322,5 @@ export default [
   p164,
   p165,
   p166,
+  p167,
 ];

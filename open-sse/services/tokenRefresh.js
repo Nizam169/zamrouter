@@ -25,6 +25,7 @@ import {
   refreshAdcodeToken,
 } from "./tokenRefresh/providers.js";
 import { refreshGoogleAiPlanToken } from "./googleAiPlanAuth.js";
+import { refreshFreecodeToken } from "./freecodeAuth.js";
 
 // Re-export all provider refresh functions (preserves public API for all consumers)
 export {
@@ -178,6 +179,7 @@ const REFRESH_HANDLERS = {
   "opencode-go": (c, log) => refreshOpencodeToken(c.refreshToken, log),
   "opencode-zen": (c, log) => refreshOpencodeToken(c.refreshToken, log),
   adcode: (c, log) => refreshAdcodeToken(c.refreshToken, log),
+  freecode: (c, log) => refreshFreecodeToken(c, log),
   vertex: vertexRefreshHandler,
   "vertex-partner": vertexRefreshHandler
 };

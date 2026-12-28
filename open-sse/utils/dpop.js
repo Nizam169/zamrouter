@@ -30,19 +30,21 @@ export function randomJti() {
 }
 
 /**
- * Sign a DPoP proof for a POST to `url`.
- * @param {{ key: object, url: string, jti: string, iat: number, nonce?: string }} input
+ * Sign a DPoP proof for a request to `url` (POST unless `method` given).
+ * `ath` (base64url SHA-256 of the access token) binds resource calls.
+ * @param {{ key: object, url: string, jti: string, iat: number, nonce?: string, method?: string, ath?: string }} input
  */
-export async function signDpopProof({ key, url, jti, iat, nonce }) {
+export async function signDpopProof({ key, url, jti, iat, nonce, method, ath }) {
   // Header carries only public members; servers reject d/ext/key_ops
   const jwk = { kty: key.kty, crv: key.crv, x: key.x, y: key.y };
   const target = new URL(url);
   const claims = {
     jti,
-    htm: "POST",
+    htm: (method || "POST").toUpperCase(),
     htu: `${target.origin}${target.pathname}`,
     iat,
     ...(nonce ? { nonce } : {}),
+    ...(ath ? { ath } : {}),
   };
   const signingInput = `${b64url({ typ: "dpop+jwt", alg: "ES256", jwk })}.${b64url(claims)}`;
   const signer = await crypto.subtle.importKey("jwk", { kty: key.kty, crv: key.crv, x: key.x, y: key.y, d: key.d }, ALGORITHM, false, ["sign"]);

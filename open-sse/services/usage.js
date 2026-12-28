@@ -34,7 +34,7 @@ import { getSyntheticUsage } from "./usage/synthetic.js";
 import { getGoogleAiPlanUsage } from "./usage/google-ai-plan.js";
 import { getDeepRelayUsage } from "./usage/deeprelay.js";
 import { getOpenDesignUsage } from "./usage/opendesign.js";
-import { getFreePiUsage, getAdcodeUsage, getRiverPilotUsage, getAntSeedUsage } from "./usage/zamrouter.js";
+import { getFreePiUsage, getAdcodeUsage, getRiverPilotUsage, getAntSeedUsage, getFreecodeUsage } from "./usage/zamrouter.js";
 import {
   getIflowUsage,
   getOllamaUsage,
@@ -96,6 +96,7 @@ const USAGE_HANDLERS = {
   adcode: (c) => getAdcodeUsage(c),
   riverpilot: (c) => getRiverPilotUsage(c),
   antseed: () => getAntSeedUsage(),
+  freecode: (c) => getFreecodeUsage(c),
   chatgpt: () => ({
     message: "OpenAI exposes no quota API for Sign in with ChatGPT. Check plan usage at https://chatgpt.com/settings/usage.",
   }),

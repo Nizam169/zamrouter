@@ -36,6 +36,7 @@ import {
 } from "@/lib/oauth/constants/oauth";
 import { buildClineHeaders } from "@/shared/utils/clineAuth";
 import { hasWebIdentityProbe, fetchWebIdentity } from "open-sse/services/webIdentity.js";
+import { freecodeApiHeaders } from "open-sse/services/freecodeAuth.js";
 
 // OAuth provider test endpoints
 const OAUTH_TEST_CONFIG = {
@@ -56,6 +57,16 @@ const OAUTH_TEST_CONFIG = {
   adcode: { url: "https://adcode.bluethenics.com/v1/ai/tagflow/usage", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: true },
   freepi: { url: "https://api.freepi.ai/me/stats", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: false },
   antseed: { url: "http://127.0.0.1:8377/v1/models", method: "GET", authHeader: "Authorization", authPrefix: "Bearer ", refreshable: false },
+  freecode: {
+    // DPoP-bound token: probe needs a signed proof, not a Bearer header.
+    url: "https://api.freecode.sh/api/workspace/usage?view=today",
+    method: "GET",
+    authHeader: "Authorization",
+    authPrefix: "DPoP ",
+    buildHeaders: (connection, accessToken, url) =>
+      freecodeApiHeaders({ ...connection, accessToken }, "GET", url),
+    refreshable: true,
+  },
   "gemini-cli": {
     url: "https://www.googleapis.com/oauth2/v1/userinfo?alt=json",
     method: "GET",
@@ -495,9 +506,11 @@ async function testOAuthConnection(connection, effectiveProxy = null) {
 
   try {
     const testUrl = config.buildUrl ? config.buildUrl(accessToken) : config.url;
-    const headers = config.noAuth
-      ? { ...config.extraHeaders }
-      : { [config.authHeader]: `${config.authPrefix}${accessToken}`, ...config.extraHeaders };
+    const headers = config.buildHeaders
+      ? { ...(await config.buildHeaders(connection, accessToken, testUrl)), ...config.extraHeaders }
+      : config.noAuth
+        ? { ...config.extraHeaders }
+        : { [config.authHeader]: `${config.authPrefix}${accessToken}`, ...config.extraHeaders };
     const fetchOpts = { method: config.method, headers };
     if (config.body) fetchOpts.body = config.body;
     const res = await fetchWithConnectionProxy(testUrl, fetchOpts, effectiveProxy);

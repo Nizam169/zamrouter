@@ -38,6 +38,7 @@ import opencodeConsole from "./opencode-console.js";
 import opendesign from "./opendesign.js";
 import freepi from "./freepi.js";
 import riverpilot from "./riverpilot.js";
+import freecode from "./freecode.js";
 import adcode from "./adcode.js";
 
 // Provider configurations
@@ -79,6 +80,7 @@ const PROVIDERS = {
   freepi,
   riverpilot,
   adcode,
+  freecode,
 };
 
 export { PROVIDERS };
