@@ -1,3 +1,9 @@
+# v0.7.6 (2026-12-28)
+
+- Link-preview banner: sharing the ZamRouter URL now shows a 1200x630 Open Graph / Twitter banner (`/og-image.png`, also `/banner.png`) with the chibi anime logo, title, and feature pills in WhatsApp/Telegram/etc. Added `metadataBase`, Open Graph and Twitter card metadata.
+- Favicon, Apple touch icon, and PWA manifest icons now use the chibi anime logo (`/logo.png`, `/icons/icon-192.png`, `/icons/icon-512.png`).
+- No provider, theme, or backend changes from v0.7.5.
+
 # v0.7.5 (2026-12-28)
 
 - Redesigned the Endpoint page as a black-and-white bento layout (dark + light, no orange/yellow; green only for status dots): header with Live pill, hero tile with real server uptime ring and real last-24h requests chart from usage data, Port/Uptime/Keys tiles, Local URL tile with Copy + Test (health ping with latency), Tunnel/Tailscale tiles with Enable/Disable buttons and connecting/error states; all Endpoint icons are inline SVG (copy, heart-pulse Test, globe, shield, warning, key, plus) so icon-font ligatures cannot leak as text, and Public/Tailscale URL rows with Copy when connected. Existing sidebar navigation, tunnel/tailscale flows, security gates, and API key management are unchanged.

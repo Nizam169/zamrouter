@@ -16,10 +16,37 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://www.api-zam.eu.cc"),
   title: "ZamRouter - AI Infrastructure Management",
   description: "One endpoint for all your AI providers. Manage keys, monitor usage, and scale effortlessly.",
   icons: {
-    icon: "/favicon.svg",
+    icon: [
+      { url: "/logo.png", type: "image/png", sizes: "256x256" },
+      { url: "/zamrouter-logo.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "ZamRouter - AI Infrastructure Management",
+    description: "One endpoint. Every model. Routed intelligently. Multi-provider AI routing with quota tracking, tunnel, and usage analytics.",
+    url: "https://www.api-zam.eu.cc",
+    siteName: "ZamRouter",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "ZamRouter - AI Infrastructure Management",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ZamRouter - AI Infrastructure Management",
+    description: "One endpoint. Every model. Routed intelligently.",
+    images: ["/og-image.png"],
   },
 };
 
