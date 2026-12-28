@@ -32,6 +32,8 @@ export class FreecodeExecutor extends DefaultExecutor {
       ...(this.config.headers || {}),
       ...preSigned,
       "x-freecode-surface": "desktop",
+      "x-freecode-desktop-funded-catalog": "1",
+      "x-freecode-account-turn": crypto.randomUUID(),
       "x-freecode-conversation": crypto.randomUUID(),
       "x-freecode-conversation-created-at": new Date().toISOString(),
       "x-freecode-prompt-id": crypto.randomUUID(),

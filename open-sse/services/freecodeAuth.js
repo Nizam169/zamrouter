@@ -344,6 +344,13 @@ export async function pollFreecodeDeviceCode(deviceCode) {
   }, pending.key);
   if (ok && data.access_token) {
     pendingKeys.delete(deviceCode);
+    // Desktop registers the machine to the account right after sign-in
+    // (get-session with identity headers); do the same so the session is
+    // recognised as a Desktop client for inference.
+    await ensureFreecodeDesktopSession({
+      accessToken: data.access_token,
+      providerSpecificData: { dpopJwk: pending.key },
+    });
     return { ok: true, data: { ...data, _dpopJwk: pending.key } };
   }
   const error = data.error || (status === 400 ? "authorization_pending" : "freecode_poll_failed");
