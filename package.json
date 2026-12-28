@@ -1,6 +1,6 @@
 {
   "name": "zamrouter-app",
-  "version": "0.6.3",
+  "version": "0.6.9",
   "description": "ZamRouter web dashboard",
   "private": true,
   "engines": {

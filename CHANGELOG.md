@@ -1,3 +1,7 @@
+# v0.6.9 (2026-12-28)
+
+- Version bump only: code is exactly the version running live at www.api-zam.eu.cc (the v0.6.3 codebase from backup), released as 0.6.9 so GitHub/npm match the live web.
+
 # v0.6.3 (2026-12-15)
 
 ## Features
