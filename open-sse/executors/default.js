@@ -142,6 +142,18 @@ export class DefaultExecutor extends BaseExecutor {
   transformRequest(model, body, stream, credentials) {
     let transformed = this.applyJsonSchemaFallback(this.applyNousAttribution(model, body, stream, credentials));
 
+    // ADCode Tagflow rejects sampling/extra params (restored from deployed VPS app)
+    if (this.provider === "adcode" && transformed && typeof transformed === "object" && !Array.isArray(transformed)) {
+      transformed = { ...transformed };
+      for (const key of ["temperature", "top_p", "top_k", "presence_penalty", "frequency_penalty", "repetition_penalty", "min_p", "seed", "logit_bias", "logprobs", "top_logprobs", "response_format", "parallel_tool_calls", "n", "stop"]) {
+        delete transformed[key];
+      }
+      for (const key of Object.keys(transformed)) {
+        if (key.startsWith("_")) delete transformed[key];
+      }
+      if (Array.isArray(transformed.tools) && transformed.tools.length === 0) delete transformed.tools;
+    }
+
     if (transformed && typeof transformed === "object") {
       // OpenAI-compatible upstreams (NVIDIA NIM, DeepSeek) reject `stream_options` on
       // non-streaming requests with 400 "Stream options can only be defined when stream=True".
@@ -369,7 +381,8 @@ export class DefaultExecutor extends BaseExecutor {
       kilocode: () => this.refreshKilocode(credentials.refreshToken, proxyOptions),
       // Console device grant is JSON, declared by oauth.refresh.encoding
       "opencode-go": () => this.refreshFromGrant(credentials, proxyOptions),
-      "opencode-zen": () => this.refreshFromGrant(credentials, proxyOptions)
+      "opencode-zen": () => this.refreshFromGrant(credentials, proxyOptions),
+      adcode: () => this.refreshAdcode(credentials, proxyOptions)
     };
 
     const refresher = refreshers[this.provider];
@@ -471,6 +484,28 @@ export class DefaultExecutor extends BaseExecutor {
   async refreshKilocode(refreshToken, proxyOptions = null) {
     // Kilocode uses device code flow, no refresh token support
     return null;
+  }
+
+  // ADCode: Firebase securetoken refresh (restored from deployed VPS app)
+  async refreshAdcode(credentials, proxyOptions = null) {
+    const key =
+      process.env.ADCODE_FB_KEY ||
+      process.env.ADCODE_FIREBASE_API_KEY ||
+      Buffer.from("QUl6YVN5QVRaelg1RncySGpSMzRWeEIzVVFXVG1sanByQTV1WHFF", "base64").toString("utf8");
+    const response = await proxyAwareFetch(
+      "https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(key),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: credentials.refreshToken }),
+      },
+      proxyOptions
+    );
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null);
+    return data?.id_token
+      ? { accessToken: data.id_token, refreshToken: data.refresh_token || credentials.refreshToken, expiresIn: Number(data.expires_in || 3600) }
+      : null;
   }
 }
 

@@ -36,6 +36,9 @@ import minimaxCodeGlobal from "./minimax-code-global.js";
 import nous from "./nous.js";
 import opencodeConsole from "./opencode-console.js";
 import opendesign from "./opendesign.js";
+import freepi from "./freepi.js";
+import riverpilot from "./riverpilot.js";
+import adcode from "./adcode.js";
 
 // Provider configurations
 const PROVIDERS = {
@@ -73,6 +76,9 @@ const PROVIDERS = {
   "opencode-go": opencodeConsole,
   "opencode-zen": opencodeConsole,
   "opendesign-go": opendesign,
+  freepi,
+  riverpilot,
+  adcode,
 };
 
 export { PROVIDERS };

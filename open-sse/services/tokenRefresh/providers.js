@@ -990,3 +990,27 @@ export async function refreshChatgptToken(credentials, log) {
   }
 }
 
+
+// ADCode Tagflow — Firebase securetoken refresh (restored from deployed VPS app)
+export async function refreshAdcodeToken(refreshToken, log) {
+  if (!refreshToken) return null;
+  const key =
+    process.env.ADCODE_FB_KEY ||
+    process.env.ADCODE_FIREBASE_API_KEY ||
+    Buffer.from("QUl6YVN5QVRaelg1RncySGpSMzRWeEIzVVFXVG1sanByQTV1WHFF", "base64").toString("utf8");
+  try {
+    const res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(key), {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return data?.id_token
+      ? { accessToken: data.id_token, expiresIn: Number(data.expires_in || 3600), refreshToken: data.refresh_token || refreshToken }
+      : null;
+  } catch (e) {
+    log?.warn?.("TOKEN_REFRESH", `adcode refresh failed: ${e?.message || e}`);
+    return null;
+  }
+}

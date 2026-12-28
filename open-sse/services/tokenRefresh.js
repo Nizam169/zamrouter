@@ -22,6 +22,7 @@ import {
   refreshOpencodeToken,
   refreshChatgptToken,
   classifyOAuthRefreshError,
+  refreshAdcodeToken,
 } from "./tokenRefresh/providers.js";
 import { refreshGoogleAiPlanToken } from "./googleAiPlanAuth.js";
 
@@ -47,6 +48,7 @@ export {
   refreshOpencodeToken,
   refreshChatgptToken,
   classifyOAuthRefreshError,
+  refreshAdcodeToken,
 };
 
 export const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1000;
@@ -175,6 +177,7 @@ const REFRESH_HANDLERS = {
   // Go and Zen share the OpenCode Console device grant + token pair.
   "opencode-go": (c, log) => refreshOpencodeToken(c.refreshToken, log),
   "opencode-zen": (c, log) => refreshOpencodeToken(c.refreshToken, log),
+  adcode: (c, log) => refreshAdcodeToken(c.refreshToken, log),
   vertex: vertexRefreshHandler,
   "vertex-partner": vertexRefreshHandler
 };

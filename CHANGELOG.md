@@ -1,3 +1,8 @@
+# v0.7.2 (2026-12-28)
+
+- Added ZamRouter custom providers to the source code (previously only present in the deployed VPS app): FreePi (GitHub device flow / API key), River Pilot (OAuth PKCE), ADCode Tagflow (GitHub device flow), AntSeed (free, local buyer proxy), and BitLLM (free, local node), including provider icons, OAuth handlers, token refresh, and usage/test endpoints.
+- Theme/UI stays exactly the ZamRouter v0.6.3 look; backend stays on upstream 9router v0.6.5. Configured accounts/data (`~/.9router`) are not included in the package.
+
 # v0.7.1 (2026-12-28)
 
 - Theme/UI restored exactly to the ZamRouter v0.6.3 look (dashboard, providers pages, sidebar, globals, modals).
