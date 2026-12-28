@@ -3,7 +3,7 @@
 // OAuth. buildHeaders is sync in the base pipeline, so the DPoP proof is
 // pre-signed in execute() and stashed on a credentials clone.
 import { DefaultExecutor } from "./default.js";
-import { freecodeApiHeaders, refreshFreecodeToken, FREECODE_INFERENCE_URL } from "../services/freecodeAuth.js";
+import { ensureFreecodeDesktopSession, freecodeApiHeaders, refreshFreecodeToken, FREECODE_INFERENCE_URL } from "../services/freecodeAuth.js";
 
 export class FreecodeExecutor extends DefaultExecutor {
   constructor() {
@@ -11,6 +11,9 @@ export class FreecodeExecutor extends DefaultExecutor {
   }
 
   async execute(args) {
+    // Register this machine to the account first (Desktop does the same);
+    // otherwise inference 403s with desktop_client_required.
+    await ensureFreecodeDesktopSession(args.credentials, args.log);
     const headers = await freecodeApiHeaders(args.credentials, "POST", FREECODE_INFERENCE_URL);
     const credentials = {
       ...args.credentials,
@@ -33,6 +36,7 @@ export class FreecodeExecutor extends DefaultExecutor {
       "x-freecode-conversation-created-at": new Date().toISOString(),
       "x-freecode-prompt-id": crypto.randomUUID(),
       "x-freecode-request-id": crypto.randomUUID(),
+      "accept-encoding": "identity",
     };
     if (stream) headers["Accept"] = "text/event-stream";
     return headers;

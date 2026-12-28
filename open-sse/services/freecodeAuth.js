@@ -1,14 +1,30 @@
 // freecode.sh auth + API client (internal API, reverse-engineered from
 // freecode Desktop 0.1.0-rc.2043; no public API exists).
 //
-// Auth: OAuth2 device-code grant, client_id "freecode-cli", scope
-// "openid profile email offline_access freecode:inference", resource
-// https://api.freecode.sh. Token calls and API calls are DPoP-bound
-// (RFC 9449, ES256): Authorization: DPoP <accessToken> + `dpop` proof JWT
-// with ath = SHA256(accessToken). The private JWK lives in the connection's
-// providerSpecificData.dpopJwk (same pattern as google-ai-plan).
+// Auth: OAuth2 device-code grant, client_id "freecode-cli" (Desktop itself
+// uses this id), scope "openid profile email offline_access
+// freecode:inference", resource https://api.freecode.sh. Token calls and
+// API calls are DPoP-bound (RFC 9449, ES256): Authorization: DPoP
+// <accessToken> + `dpop` proof JWT with ath = SHA256(accessToken). The
+// private JWK lives in the connection's providerSpecificData.dpopJwk (same
+// pattern as google-ai-plan).
+//
+// Inference additionally requires the Desktop client identity on every
+// request, otherwise the gateway returns 403 desktop_client_required:
+// identity headers (version/platform/device-label), a persisted
+// x-freecode-installation id, and x-freecode-machine-identity (base64url
+// JSON of hashed hardware snapshot components — plain SHA-256, no
+// attestation). Desktop also calls GET /api/auth/get-session with those
+// headers before inference so the machine is registered to the account.
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFile, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { arch, cpus, homedir, hostname, networkInterfaces, platform, release, totalmem, type } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { promisify } from "node:util";
 import { generateDpopKey, isDpopPrivateJwk, randomJti, sha256Base64Url, signDpopProof } from "../utils/dpop.js";
 import { dedupRefresh } from "./tokenRefresh/dedup.js";
+
+const readFileAsync = promisify(readFile);
 
 export const FREECODE_PROVIDER = "freecode";
 export const FREECODE_AUTH_BASE = "https://auth.freecode.sh";
@@ -31,17 +47,211 @@ function prunePending() {
   for (const [k, v] of pendingKeys) if (v.expiresAt < now) pendingKeys.delete(k);
 }
 
+function clientPlatform() {
+  return process.platform === "win32" ? "win32" : process.platform === "darwin" ? "darwin" : "linux";
+}
+
 export function freecodeIdentityHeaders() {
-  const platform = process.platform === "win32" ? "win32" : process.platform === "darwin" ? "darwin" : "linux";
-  let timezone = "";
-  try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { /* ignore */ }
   return {
     "User-Agent": `FreeCode/${FREECODE_CLIENT_VERSION}`,
     "x-freecode-version": FREECODE_CLIENT_VERSION,
-    "x-freecode-platform": platform,
-    "x-freecode-architecture": process.arch,
-    ...(timezone ? { "x-freecode-timezone": timezone } : {}),
+    "x-freecode-platform": clientPlatform(),
+    "x-freecode-device-label": "Freecode desktop",
   };
+}
+
+// --- Desktop installation id (x-freecode-installation) --------------------
+// Desktop persists {version:1, installationId:"h1_<sha256(uuid)>"} in
+// ~/.config/freecode/installation.json; mirror that exactly.
+let cachedInstallationId;
+
+function installationFilePath() {
+  const base = process.platform === "win32" && process.env.APPDATA
+    ? process.env.APPDATA
+    : join(homedir(), ".config");
+  return join(base, "freecode", "installation.json");
+}
+
+export function freecodeInstallationId() {
+  if (cachedInstallationId) return cachedInstallationId;
+  const file = installationFilePath();
+  try {
+    if (existsSync(file)) {
+      const parsed = JSON.parse(readFileSync(file, "utf8"));
+      if (parsed?.version === 1 && /^h1_[a-f0-9]{64}$/.test(parsed.installationId || "")) {
+        cachedInstallationId = parsed.installationId;
+        return cachedInstallationId;
+      }
+    }
+  } catch { /* regenerate below */ }
+  cachedInstallationId = `h1_${createHash("sha256").update(randomUUID()).digest("hex")}`;
+  try {
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+    const tmp = `${file}.${process.pid}.tmp`;
+    writeFileSync(tmp, `${JSON.stringify({ version: 1, installationId: cachedInstallationId })}\n`, { mode: 0o600 });
+    renameSync(tmp, file);
+  } catch { /* keep in-memory id for this process */ }
+  return cachedInstallationId;
+}
+
+// --- Machine identity (x-freecode-machine-identity) -----------------------
+// Replicates Desktop's snapshot hashing: canonical JSON of the hardware
+// snapshot, SHA-256 base64url fingerprint + per-component hashes.
+const PLACEHOLDER_UUIDS = new Set([
+  "03000200040005000006000700080009",
+  "00020003000400050006000700080009",
+  "123456781234567890abcddeefaabbcc",
+]);
+
+function cleanValue(value) {
+  const text = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  return !text || /^(unknown|none|null|default string|to be filled by o\.e\.m\.?|not specified|not applicable|n\/a|system serial number|system product name|0+)$/i.test(text)
+    ? ""
+    : text;
+}
+
+function cleanUuid(value) {
+  const compact = value.replace(/-/g, "").toLowerCase();
+  return /^([\da-f]{2})\1{15}$/.test(compact) || PLACEHOLDER_UUIDS.has(compact) ? "" : value;
+}
+
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function hashB64Url(text) {
+  return createHash("sha256").update(text).digest("base64url");
+}
+
+function componentHash(name, value) {
+  if (!value || value === "{}") return undefined;
+  return hashB64Url(`freecode:machine-component:v1:${name}\0${value}`);
+}
+
+async function readFirst(paths) {
+  for (const path of paths) {
+    try { return (await readFileAsync(path, "utf8")).trim(); } catch { /* next */ }
+  }
+  return "";
+}
+
+function cpuManufacturer(model) {
+  return /apple/i.test(model) ? "Apple Inc." : /intel/i.test(model) ? "Intel" : /amd/i.test(model) ? "AMD" : "";
+}
+
+async function hardwareSnapshot() {
+  const plat = platform();
+  const cpuList = cpus();
+  let machineId = "";
+  let system = { manufacturer: "", model: "", serial: "", uuid: "" };
+  let distro = "";
+  if (plat === "linux" || plat === "android") {
+    const [mid, vendor, product, serial, uuid, osRelease] = await Promise.all([
+      readFirst(["/etc/machine-id", "/var/lib/dbus/machine-id"]),
+      readFirst(["/sys/class/dmi/id/sys_vendor"]),
+      readFirst(["/sys/class/dmi/id/product_name"]),
+      readFirst(["/sys/class/dmi/id/product_serial"]),
+      readFirst(["/sys/class/dmi/id/product_uuid"]),
+      readFirst(["/etc/os-release"]),
+    ]);
+    machineId = mid;
+    system = { manufacturer: vendor, model: product, serial, uuid };
+    distro = (osRelease.split("\n").find((line) => line.startsWith("PRETTY_NAME="))?.slice(12) || "")
+      .replace(/^['"]|['"]$/g, "");
+    if (!machineId) {
+      // No OS machine-id (Termux/container): fall back to a stable id
+      // derived from the persisted installation id so quality stays strong
+      // and the identity is stable across restarts.
+      machineId = createHash("sha256").update(`zamrouter:${freecodeInstallationId()}`).digest("hex");
+    }
+  }
+  const interfaces = networkInterfaces();
+  const macAddresses = [...new Set(
+    Object.values(interfaces).flat()
+      .filter((entry) => entry && !entry.internal
+        && typeof entry.mac === "string"
+        && !/^00(?::00){5}$/.test(entry.mac)
+        && /^[\da-f]{2}(?::[\da-f]{2}){5}$/i.test(entry.mac))
+      .map((entry) => entry.mac.toLowerCase()),
+  )].sort();
+  const cpuModel = cpuList[0]?.model || "";
+  const snapshot = {
+    machineId: cleanValue(machineId),
+    system: {
+      manufacturer: cleanValue(system.manufacturer),
+      model: cleanValue(system.model),
+      serial: cleanValue(system.serial),
+      uuid: cleanUuid(cleanValue(system.uuid)),
+    },
+    cpu: {
+      manufacturer: cpuManufacturer(cpuModel),
+      brand: cleanValue(cpuModel),
+      cores: cpuList.length,
+      physicalCores: cpuList.length,
+    },
+    os: {
+      platform: plat === "android" ? "linux" : plat,
+      distro: cleanValue(distro) || `${type()} ${release()}`,
+      arch: arch(),
+      hostname: cleanValue(hostname()),
+    },
+    runtime: {
+      nodeVersion: process.version,
+      platform: process.platform === "android" ? "linux" : process.platform,
+      arch: process.arch,
+      shell: basename(process.env.SHELL || process.env.ComSpec || ""),
+      cpuCount: cpuList.length,
+      memoryBucketGiB: Math.max(1, 2 ** Math.round(Math.log2(Math.max(1, totalmem() / 2 ** 30)))),
+    },
+    network: { macAddresses, interfaceCount: Object.keys(interfaces).length },
+  };
+  return snapshot;
+}
+
+let cachedMachineIdentity;
+
+export async function freecodeMachineIdentityHeader() {
+  if (cachedMachineIdentity) return cachedMachineIdentity;
+  const t = await hardwareSnapshot();
+  const quality = [t.machineId, t.system.uuid].filter(Boolean).length > 0
+    ? "strong"
+    : t.network.macAddresses.length > 0 ? "medium" : "weak";
+  const components = Object.fromEntries(Object.entries({
+    os_machine: componentHash("os_machine", t.machineId),
+    hardware_uuid: componentHash("hardware_uuid", t.system.uuid),
+    hardware_serial: componentHash("hardware_serial", t.system.serial),
+    hostname: componentHash("hostname", t.os.hostname),
+    system_shape: componentHash("system_shape", canonical({
+      manufacturer: t.system.manufacturer,
+      model: t.system.model,
+      cpu: t.cpu,
+      platform: t.os.platform,
+      distro: t.os.distro,
+      arch: t.os.arch,
+      memoryBucketGiB: t.runtime.memoryBucketGiB,
+    })),
+    mac: t.network.macAddresses.slice(0, 8).map((mac) => componentHash("mac", mac)),
+  }).filter(([, v]) => (Array.isArray(v) ? v.length > 0 : !!v)));
+  const identity = {
+    v: 1,
+    f: hashB64Url(`freecode:machine-fingerprint:v1\0${canonical(t)}`),
+    q: quality,
+    c: components,
+  };
+  cachedMachineIdentity = Buffer.from(JSON.stringify(identity), "utf8").toString("base64url");
+  return cachedMachineIdentity;
+}
+
+/** Full Desktop client headers sent on every freecode request. */
+export async function freecodeClientHeaders() {
+  const headers = { ...freecodeIdentityHeaders() };
+  try { headers["x-freecode-installation"] = freecodeInstallationId(); } catch { /* optional */ }
+  try { headers["x-freecode-machine-identity"] = await freecodeMachineIdentityHeader(); } catch { /* optional */ }
+  return headers;
 }
 
 async function dpopHeaders(key, method, url, accessToken) {
@@ -66,7 +276,7 @@ async function postToken(form, key) {
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json",
-      ...freecodeIdentityHeaders(),
+      ...(await freecodeClientHeaders()),
       ...(await dpopHeaders(key, "POST", url, null)),
     },
     body: new URLSearchParams(form),
@@ -82,7 +292,7 @@ export async function requestFreecodeDeviceCode() {
   const key = await generateDpopKey();
   const res = await fetch(`${FREECODE_AUTH_BASE}/api/auth/device/code`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json", ...freecodeIdentityHeaders() },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(await freecodeClientHeaders()) },
     body: JSON.stringify({
       client_id: FREECODE_CLIENT_ID,
       scope: FREECODE_SCOPE,
@@ -184,13 +394,53 @@ export async function refreshFreecodeToken(credentials, log) {
 export async function freecodeApiHeaders(credentials, method, url) {
   const accessToken = credentials?.accessToken;
   const key = credentials?.providerSpecificData?.dpopJwk;
-  const headers = { ...freecodeIdentityHeaders(), "x-freecode-surface": "desktop" };
+  const headers = { ...(await freecodeClientHeaders()), "x-freecode-surface": "desktop" };
   if (accessToken && isDpopPrivateJwk(key)) {
     Object.assign(headers, await dpopHeaders(key, method, url, accessToken));
   } else if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
   return headers;
+}
+
+// Machines (identity header) already registered to an account in this
+// process, keyed by access-token hash + identity header.
+const registeredSessions = new Map();
+
+/**
+ * Desktop calls GET /api/auth/get-session with the machine-identity headers
+ * before inference so the machine is registered to the signed-in account;
+ * without it inference returns 403 desktop_client_required. Cached per
+ * token+identity; failures are non-fatal (inference still attempted).
+ */
+export async function ensureFreecodeDesktopSession(credentials, log) {
+  const accessToken = credentials?.accessToken;
+  if (!accessToken) return false;
+  let identity = "";
+  try { identity = await freecodeMachineIdentityHeader(); } catch { /* ignore */ }
+  const cacheKey = `${hashB64Url(accessToken)}:${identity}`;
+  if (registeredSessions.has(cacheKey)) return registeredSessions.get(cacheKey);
+  const promise = (async () => {
+    try {
+      const url = `${FREECODE_AUTH_BASE}/api/auth/get-session`;
+      const res = await fetch(url, {
+        headers: { Accept: "application/json", ...(await freecodeApiHeaders(credentials, "GET", url)) },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const data = await res.json().catch(() => ({}));
+      const ok = res.ok && !!data?.user?.id;
+      log?.info?.("FREECODE", `get-session registration ${ok ? "ok" : `failed (${res.status})`}`);
+      if (!ok) registeredSessions.delete(cacheKey);
+      return ok;
+    } catch (err) {
+      registeredSessions.delete(cacheKey);
+      log?.warn?.("FREECODE", `get-session registration error: ${err?.message || err}`);
+      return false;
+    }
+  })();
+  registeredSessions.set(cacheKey, promise);
+  if (registeredSessions.size > 16) registeredSessions.delete(registeredSessions.keys().next().value);
+  return promise;
 }
 
 /** GET a workspace API path with DPoP auth. Returns { ok, status, data }. */

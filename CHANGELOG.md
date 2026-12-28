@@ -2,6 +2,7 @@
 
 - New provider: **Freecode** (`freecode`, alias `fc`) with the official freecode logo. Sponsor-funded free models from freecode.sh via device-code sign-in: add the provider in the dashboard, open https://freecode.sh/activate, enter the code, and your daily allowance is used. Models: `fc/free` (DeepSeek 4.1 Flash), `fc/muse-ember` (Muse Ember 1.1), `fc/gemini-neon` (Gemini Helium). Includes DPoP-bound OAuth + token refresh, Quota Tracker daily-allowance usage, and provider test. No helper process needed (pure HTTPS, works on VPS and Termux). Note: freecode has no public API, so this uses the same internal API as freecode Desktop and may need updates if upstream changes it.
 - Fixed Connect modal for device-code providers: `freecode` (and the previously missing `freepi`/`adcode`) are now wired in the OAuth modal device-code list, so Connect shows the activation URL + code instead of "not wired in the OAuth modal device-code list".
+- Fixed Freecode inference `403 desktop_client_required`: requests now carry the full Desktop client identity (device label, persisted `x-freecode-installation` id, `x-freecode-machine-identity` hashed hardware snapshot) and the machine is registered to the account via `GET /api/auth/get-session` before inference, matching freecode Desktop.
 - Theme/UI and other providers unchanged from v0.7.6.
 
 # v0.7.6 (2026-12-28)
