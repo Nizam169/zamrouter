@@ -845,14 +845,18 @@ export default function APIPageClient({ machineId }) {
   const portLabel = (() => { try { return new URL(originUrl).port || "20128"; } catch { return "20128"; } })();
   const fmtUptime = (sec) => {
     if (sec == null) return "—";
-    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
-      m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
-    const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
-    if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h ${mm}m ${ss}s`;
-    if (h > 0) return `${h}h ${mm}m ${ss}s`;
-    if (m > 0) return `${m}m ${ss}s`;
-    return `${s}s`;
+    // Single largest unit only: 9s -> 35m -> 2h -> 3d.
+    if (sec >= 86400) return `${Math.floor(sec / 86400)}d`;
+    if (sec >= 3600) return `${Math.floor(sec / 3600)}h`;
+    if (sec >= 60) return `${Math.floor(sec / 60)}m`;
+    return `${Math.floor(sec)}s`;
   };
+  const uptimeLabel = fmtUptime(uptimeSec);
+  // Shrink the ring/stat uptime text if the label ever grows long
+  // (e.g. triple-digit days) so it never crosses the ring line.
+  const uptimeSizeClass = uptimeLabel.length > 14 ? " zam-ep2-uptime--xxl"
+    : uptimeLabel.length > 10 ? " zam-ep2-uptime--xl"
+    : uptimeLabel.length > 7 ? " zam-ep2-uptime--lg" : "";
   const requests24h = chartData.reduce((a, b) => a + (b.requests || 0), 0);
   const chartPoints = (() => {
     const vals = chartData.map((b) => b.requests || 0);
@@ -927,13 +931,13 @@ export default function APIPageClient({ machineId }) {
       {/* Hero bento */}
       <section className="zam-ep2-tile zam-ep2-hero">
         <div className="zam-ep2-hero-top">
-          <div className="zam-ep2-ring" role="img" aria-label={`Uptime ${fmtUptime(uptimeSec)}`}>
+          <div className="zam-ep2-ring" role="img" aria-label={`Uptime ${uptimeLabel}`}>
             <svg viewBox="0 0 80 80">
               <circle className="zam-ep2-ring-bg" cx="40" cy="40" r="34" />
               <circle className="zam-ep2-ring-fg" cx="40" cy="40" r="34"
                 strokeDasharray={`${ringFrac * 213.6} 213.6`} />
             </svg>
-            <div className="zam-ep2-ring-label"><strong>{fmtUptime(uptimeSec)}</strong><span>Uptime</span></div>
+            <div className="zam-ep2-ring-label"><strong className={`zam-ep2-ring-uptime${uptimeSizeClass}`}>{uptimeLabel}</strong><span>Uptime</span></div>
           </div>
           <div>
             <p className="zam-ep2-hero-title">All systems operational</p>
@@ -967,7 +971,7 @@ export default function APIPageClient({ machineId }) {
         </div>
         <div className="zam-ep2-tile zam-ep2-stat">
           <span className="zam-ep2-eyebrow">Uptime</span>
-          <strong>{fmtUptime(uptimeSec)}</strong>
+          <strong className={`zam-ep2-stat-uptime${uptimeSizeClass}`}>{uptimeLabel}</strong>
           <span className="zam-ep2-stat-sub">since start</span>
         </div>
         <div className="zam-ep2-tile zam-ep2-stat">

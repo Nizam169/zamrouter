@@ -2158,14 +2158,22 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 .zam-ep2-tile{border:1px solid var(--color-border)!important;border-radius:16px;background:var(--color-surface);padding:1rem;min-width:0}
 .zam-ep2-eyebrow{font-size:10.5px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-muted)}
 .zam-ep2-hero-top{display:flex;align-items:center;gap:1.1rem}
-.zam-ep2-ring{position:relative;flex:none;width:84px;height:84px}
-.zam-ep2-ring svg{width:84px;height:84px;transform:rotate(-90deg)}
+.zam-ep2-ring{position:relative;flex:none;width:104px;height:104px}
+.zam-ep2-ring svg{width:104px;height:104px;transform:rotate(-90deg)}
 .zam-ep2-ring circle{fill:none;stroke-width:6}
 .zam-ep2-ring-bg{stroke:var(--color-surface-3)}
 .zam-ep2-ring-fg{stroke:var(--color-text-main);stroke-linecap:round}
-.zam-ep2-ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.zam-ep2-ring-label strong{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;color:var(--color-text-main);line-height:1}
+.zam-ep2-ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 10px;text-align:center}
+.zam-ep2-ring-label strong{font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;color:var(--color-text-main);line-height:1}
+/* Uptime is a single unit ("9s", "35m", "2h", "3d"); these shrink
+   steps only kick in for very long labels so text stays inside the ring. */
+.zam-ep2-ring-label strong.zam-ep2-uptime--lg{font-size:12px}
+.zam-ep2-ring-label strong.zam-ep2-uptime--xl{font-size:9.5px}
+.zam-ep2-ring-label strong.zam-ep2-uptime--xxl{font-size:8.5px}
 .zam-ep2-ring-label span{font-size:10px;color:var(--color-text-muted)}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--lg{font-size:16px}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--xl{font-size:14px}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--xxl{font-size:12.5px}
 .zam-ep2-hero-title{font-size:16px;font-weight:650;color:var(--color-text-main);margin:0}
 .zam-ep2-hero-sub{font-size:13px;color:var(--color-text-muted);margin:.2rem 0 .55rem}
 .zam-ep2-status{display:flex;align-items:center;gap:.45rem;font-size:12.5px;font-weight:550;color:var(--color-text-muted);margin:0;min-width:0}
@@ -2242,7 +2250,10 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 .zam-ep2-svcs{gap:.55rem}
 .zam-ep2-tile{padding:.85rem}
 .zam-ep2-hero-top{gap:.85rem}
-.zam-ep2-ring,.zam-ep2-ring svg{width:72px;height:72px}
+.zam-ep2-ring,.zam-ep2-ring svg{width:96px;height:96px}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--lg{font-size:13px}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--xl{font-size:9.5px}
+.zam-ep2-stat strong.zam-ep2-stat-uptime.zam-ep2-uptime--xxl{font-size:9px}
 .zam-ep2-url{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){.zam-ep2 *{transition:none!important}}

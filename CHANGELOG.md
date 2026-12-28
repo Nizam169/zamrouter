@@ -1,3 +1,8 @@
+# v0.8.2 (2026-12-28)
+
+- Endpoint uptime now shows a single largest unit only (`9s`, then `35m`, then `2h`, then `3d`) instead of a combined duration, and the hero uptime ring is larger so the label always stays inside the ring line.
+- Theme, providers, and backend otherwise unchanged from v0.8.1.
+
 # v0.8.1 (2026-12-28)
 
 - Endpoint uptime is now live: the hero ring and Uptime stat tile tick every second (`38m 12s`, `1h 05m 09s`, `2d 03h 04m 05s`) instead of showing a static value from page load. The page anchors the server-reported uptime from `/api/health`, counts up locally, and resyncs every 30 seconds (server restarts and clock drift are picked up automatically).
