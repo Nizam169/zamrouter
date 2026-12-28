@@ -15,6 +15,7 @@ import {
 import { clientPingUrl, clientPingAny } from "./endpointPing";
 import useSettingsStore from "@/store/settingsStore";
 import StatusAlert from "./components/StatusAlert";
+import EpIcon from "./components/EpIcon";
 import Tooltip from "./components/Tooltip";
 import SecurityWarning from "./components/SecurityWarning";
 import { KEY_ACCESS_UNRESTRICTED } from "@/shared/constants/keyAccess.js";
@@ -848,13 +849,7 @@ export default function APIPageClient({ machineId }) {
   const svcTile = ({ kind, icon, title, sub, enabled, loading, progress, reachable, everReachable, status, onToggle, extra }) => (
     <div className={`zam-ep2-tile zam-ep2-svc zam-ep-${kind}`}>
       <div className="zam-ep2-svc-top">
-        <span className="material-symbols-outlined zam-ep2-svc-icon" aria-hidden="true">{icon}</span>
-        {loading ? (
-          <span className="material-symbols-outlined animate-spin zam-ep2-spinner" aria-label="Connecting">progress_activity</span>
-        ) : (
-          <button type="button" role="switch" aria-checked={enabled} aria-label={`${title} ${enabled ? "on" : "off"}`}
-            className="zam-ep2-switch" onClick={onToggle}><span /></button>
-        )}
+        <span className="zam-ep2-svc-icon"><EpIcon name={icon} /></span>
       </div>
       <p className="zam-ep2-svc-title">{title}</p>
       <p className="zam-ep2-svc-sub">{sub}</p>
@@ -863,10 +858,17 @@ export default function APIPageClient({ machineId }) {
       ) : enabled ? (
         <p className="zam-ep2-status"><span className={`zam-ep2-dot ${reachable ? "zam-ep2-dot-live" : ""}`} />{reachable ? "Connected" : everReachable ? "Reconnecting…" : "Checking…"}</p>
       ) : status?.type === "error" ? (
-        <p className="zam-ep2-status zam-ep2-status-error"><span className="material-symbols-outlined" aria-hidden="true">error</span>{status.message}</p>
+        <p className="zam-ep2-status zam-ep2-status-error"><EpIcon name="error" />{status.message}</p>
       ) : (
         <p className="zam-ep2-status"><span className="zam-ep2-dot" />Disabled</p>
       )}
+      <button type="button" disabled={loading} onClick={onToggle}
+        aria-label={`${enabled ? "Disable" : "Enable"} ${title}`}
+        className={`zam-ep2-btn zam-ep2-svc-btn ${enabled ? "" : "zam-ep2-btn-primary"}`}>
+        {loading ? (
+          <><EpIcon name="spinner" />Connecting…</>
+        ) : enabled ? "Disable" : "Enable"}
+      </button>
       {extra}
     </div>
   );
@@ -879,7 +881,7 @@ export default function APIPageClient({ machineId }) {
       </div>
       <p className="zam-ep2-url">{url}</p>
       <button type="button" className="zam-ep2-btn" onClick={() => copy(`${url}/v1`, copyId)}>
-        <span className="material-symbols-outlined" aria-hidden="true">{copied === copyId ? "check" : "content_copy"}</span>
+        <EpIcon name={copied === copyId ? "check" : "copy"} />
         {copied === copyId ? "Copied" : "Copy"}
       </button>
     </div>
@@ -960,11 +962,11 @@ export default function APIPageClient({ machineId }) {
         <p className="zam-ep2-url">{originUrl}</p>
         <div className="zam-ep2-btnrow">
           <button type="button" className="zam-ep2-btn" onClick={() => copy(currentEndpoint, "local_url")}>
-            <span className="material-symbols-outlined" aria-hidden="true">{copied === "local_url" ? "check" : "content_copy"}</span>
+            <EpIcon name={copied === "local_url" ? "check" : "copy"} />
             {copied === "local_url" ? "Copied" : "Copy"}
           </button>
           <button type="button" className="zam-ep2-btn" onClick={runLocalTest} disabled={testState.status === "testing"}>
-            <span className={`material-symbols-outlined ${testState.status === "testing" ? "animate-spin" : ""}`} aria-hidden="true">{testState.status === "testing" ? "progress_activity" : "monitor_heart"}</span>
+            <EpIcon name={testState.status === "testing" ? "spinner" : "heart-pulse"} />
             Test
           </button>
         </div>
@@ -988,7 +990,7 @@ export default function APIPageClient({ machineId }) {
           extra: tsAuthUrl ? (
             <button type="button" className="zam-ep2-btn zam-ep2-authbtn"
               onClick={() => window.open(tsAuthUrl, "tailscale_auth", "width=600,height=700,noopener,noreferrer")}>
-              <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              <EpIcon name="external" />
               {tsAuthLabel || "Open"}
             </button>
           ) : null,
@@ -1036,12 +1038,12 @@ export default function APIPageClient({ machineId }) {
       <Card id="require-api-key" className="lg-pane zam-ep-card zam-ep2-keys">
         <div className="zam-ep-keys-head flex items-center justify-between mb-4">
           <h2 className="zam-ep-title text-lg font-semibold flex items-center gap-2">
-            <span className="zam-ep-title-icon material-symbols-outlined text-primary">vpn_key</span>
+            <EpIcon name="key" className="zam-ep-title-icon" />
             API Keys <span className="zam-ep2-count">{keys.length}</span>
           </h2>
           {keys.length > 0 && (
-            <Button icon="add" className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
-              Create Key
+            <Button className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
+              <EpIcon name="plus" size={18} /> Create Key
             </Button>
           )}
         </div>
@@ -1068,12 +1070,12 @@ export default function APIPageClient({ machineId }) {
         {keys.length === 0 ? (
           <div className="zam-ep-empty text-center py-12">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full zam-ep2-empty-icon mb-4">
-              <span className="material-symbols-outlined text-[32px]">vpn_key</span>
+              <EpIcon name="key" size={32} />
             </div>
             <p className="text-text-main font-medium mb-1">No API keys yet</p>
             <p className="text-sm text-text-muted mb-4">Create your first API key to get started</p>
-            <Button icon="add" className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
-              Create Key
+            <Button className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
+              <EpIcon name="plus" size={18} /> Create Key
             </Button>
           </div>
         ) : (
@@ -1103,9 +1105,7 @@ export default function APIPageClient({ machineId }) {
                         className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
                         title={visibleKeys.has(key.id) ? "Hide key" : "Show key"}
                       >
-                        <span className="material-symbols-outlined text-[16px]">
-                          {visibleKeys.has(key.id) ? "visibility_off" : "visibility"}
-                        </span>
+                        <EpIcon name={visibleKeys.has(key.id) ? "eye-off" : "eye"} size={16} />
                       </button>
                       <button
                         type="button"
@@ -1113,9 +1113,7 @@ export default function APIPageClient({ machineId }) {
                         onClick={() => copy(key.key, key.id)}
                         className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
                       >
-                        <span className="material-symbols-outlined text-[16px]">
-                          {copied === key.id ? "check" : "content_copy"}
-                        </span>
+                        <EpIcon name={copied === key.id ? "check" : "copy"} size={16} />
                       </button>
                     </div>
                   </div>
@@ -1131,7 +1129,7 @@ export default function APIPageClient({ machineId }) {
                     title="Edit key"
                     className="flex size-8 items-center justify-center rounded-full text-text-muted opacity-100 transition-all hover:bg-black/5 hover:text-primary sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:hover:bg-white/5"
                   >
-                    <span className="material-symbols-outlined text-[18px]">edit</span>
+                    <EpIcon name="edit" size={18} />
                   </button>
                   <Toggle
                     size="sm"
@@ -1158,7 +1156,7 @@ export default function APIPageClient({ machineId }) {
                     onClick={() => handleDeleteKey(key.id)}
                     className="flex size-8 items-center justify-center rounded-full zam-ep2-delete opacity-100 transition-all hover:bg-black/5 dark:hover:bg-white/5 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                   >
-                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                    <EpIcon name="trash" size={18} />
                   </button>
                 </div>
                 <div className="zam-ep-keymeta col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -1300,7 +1298,7 @@ export default function APIPageClient({ machineId }) {
         <div className="flex flex-col gap-4">
           <div className="bg-surface-2 border border-border-subtle rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined zam-ep2-modal-icon">cloud_upload</span>
+              <EpIcon name="cloud-upload" className="zam-ep2-modal-icon" size={24} />
               <div>
                 <p className="text-sm text-text-main font-medium mb-1">
                   Cloudflare Tunnel
@@ -1315,7 +1313,7 @@ export default function APIPageClient({ machineId }) {
           <div className="grid grid-cols-2 gap-3">
             {TUNNEL_BENEFITS.map((benefit) => (
               <div key={benefit.title} className="flex flex-col items-center text-center p-3 rounded-lg bg-sidebar/50">
-                <span className="material-symbols-outlined text-xl zam-ep2-modal-icon mb-1">{benefit.icon}</span>
+                <EpIcon name={benefit.icon} className="zam-ep2-modal-icon mb-1" size={22} />
                 <p className="text-xs font-semibold">{benefit.title}</p>
                 <p className="text-xs text-text-muted">{benefit.desc}</p>
               </div>
@@ -1362,7 +1360,7 @@ export default function APIPageClient({ machineId }) {
           {/* Checking state */}
           {tsInstalled === null && (
             <p className="text-sm text-text-muted flex items-center gap-2">
-              <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+              <EpIcon name="spinner" size={16} />
               Checking...
             </p>
           )}
@@ -1384,7 +1382,7 @@ export default function APIPageClient({ machineId }) {
           {tsInstalling && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 text-sm text-text-muted">
-                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                <EpIcon name="spinner" size={16} />
                 Installing Tailscale...
               </div>
               {tsInstallLog.length > 0 && (
@@ -1401,7 +1399,7 @@ export default function APIPageClient({ machineId }) {
           {tsInstalled === true && !tsInstalling && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
-                <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                <EpIcon name="check-circle" size={16} />
                 Tailscale installed
               </div>
               <div className="flex gap-2">

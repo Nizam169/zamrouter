@@ -1,5 +1,7 @@
 "use client";
 
+import EpIcon from "./EpIcon";
+
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
@@ -77,12 +79,12 @@ export default function KeyAccessControls({ access, onChange, pickerOpen, setPic
                 className="grid size-7 shrink-0 place-items-center rounded-full text-text-muted hover:text-danger"
                 aria-label={`Remove ${entry}`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">close</span>
+                <EpIcon name="x" size={16} />
               </button>
             </span>
           ))}
-          <Button size="sm" variant="secondary" icon="add" onClick={openPicker}>
-            Add combo or model
+          <Button size="sm" variant="secondary" onClick={openPicker}>
+            <EpIcon name="plus" size={16} /> Add combo or model
           </Button>
         </div>
       )}

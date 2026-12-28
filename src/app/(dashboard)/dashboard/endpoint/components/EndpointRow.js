@@ -1,5 +1,7 @@
 "use client";
 
+import EpIcon from "./EpIcon";
+
 import { Input } from "@/shared/components";
 
 /** Reusable endpoint row component */
@@ -16,7 +18,7 @@ export default function EndpointRow({ label, url, copyId, copied, onCopy, badge,
         aria-label={`Copy ${label} endpoint URL`}
         className="flex size-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{copied === copyId ? "check" : "content_copy"}</span>
+        <EpIcon name={copied === copyId ? "check" : "copy"} size={18} />
       </button>
       {actions}
     </div>
