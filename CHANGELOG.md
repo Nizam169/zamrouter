@@ -1,3 +1,8 @@
+# v0.7.3 (2026-12-28)
+
+- Fixed theme: restored the deployed v0.6.3 darkminimal CSS override (flat black/white, no glass/wallpaper) that existed only in the VPS app bundle and was missing from the repo, so 0.7.0-0.7.2 incorrectly showed the brown glass/doodle look.
+- Custom providers (FreePi, River Pilot, ADCode, AntSeed, BitLLM) and 9router v0.6.5 backend unchanged.
+
 # v0.7.2 (2026-12-28)
 
 - Added ZamRouter custom providers to the source code (previously only present in the deployed VPS app): FreePi (GitHub device flow / API key), River Pilot (OAuth PKCE), ADCode Tagflow (GitHub device flow), AntSeed (free, local buyer proxy), and BitLLM (free, local node), including provider icons, OAuth handlers, token refresh, and usage/test endpoints.

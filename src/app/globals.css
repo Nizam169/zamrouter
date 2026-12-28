@@ -1334,3 +1334,813 @@ html.lg-sidebar-open .lg-scroll-region {
 /* ZamRouter: primary buttons are white-on-black in dark, black-on-white in light.
    Components pair bg-primary with text-white; flip the foreground in dark. */
 .dark .bg-primary { color: #000000; }
+
+/* ============================================================
+   Deployed v0.6.3 theme override (recovered from VPS app CSS).
+   This was appended to the deployed bundle and never in repo:
+   darkminimal flat black/white, no glass/wallpaper/doodles.
+   ============================================================ */
+/* === ZamRouter darkminimal (Vercel-style) — dark + light === */
+:root{color-scheme:light;
+--color-bg:#fafafa;--color-bg-alt:#f5f5f5;--color-surface:#ffffff;
+--color-surface-2:#1717170a;--color-surface-3:#17171714;--color-sidebar:#fafafa;
+--color-border:#eaeaea;--color-border-subtle:#f0f0f0;
+--color-text:#171717;--color-text-main:#171717;--color-text-muted:#666666;--color-text-subtle:#999999;
+--color-brand-50:#fafafa;--color-brand-100:#f5f5f5;--color-brand-200:#eaeaea;--color-brand-300:#d4d4d4;
+--color-brand-400:#737373;--color-brand-500:#171717;--color-brand-600:#171717;--color-brand-700:#383838;
+--color-brand-800:#525252;--color-brand-900:#171717;
+--color-primary:#171717;--color-primary-hover:#383838;--color-accent:#171717;--color-on-primary:#ffffff;
+--color-danger:#d92d20;--color-success:#067a46;--color-warning:#b54708;--color-info:#0066cc;
+--radius-brand:8px;--radius-brand-lg:12px;--radius-glass:12px;
+--shadow-soft:0 1px 2px #0000000a;--shadow-warm:none;--shadow-elevated:0 8px 24px #00000014;
+--shadow-elev:0 1px 2px #0000000a,0 8px 24px #0000000f;--shadow-focus:0 0 0 3px #1717171f;
+--lg-tint:#ffffff;--lg-tint-strong:#ffffff;--lg-tint-clear:#fafafa;--lg-blur:0px;--lg-blur-strong:0px;
+--lg-saturate:100%;--lg-brightness:1;--lg-border:#eaeaea;--lg-border-strong:#d4d4d4;
+--lg-rim-top:transparent;--lg-rim-bottom:transparent;--lg-rim-side:transparent;
+--lg-sheen:none;--lg-sheen-soft:none;--lg-shadow:0 1px 2px #0000000a;--lg-shadow-lift:0 8px 24px #00000014;
+--lg-inset-bg:#fafafa;--lg-inset-rim:none;--lg-glow:transparent;
+--lg-surface-tint:#ffffff;--lg-pane-tint:#ffffff;--lg-pane-flow-tint:#fafafa;
+--lg-surface-border:#eaeaea;--lg-surface-border-hover:#d4d4d4;--lg-edge:transparent}
+.dark{color-scheme:dark;
+--color-bg:#000000;--color-bg-alt:#0a0a0a;--color-surface:#111111;
+--color-surface-2:#ffffff0f;--color-surface-3:#ffffff1a;--color-sidebar:#0a0a0a;
+--color-border:#262626;--color-border-subtle:#1f1f1f;
+--color-text:#ededed;--color-text-main:#ededed;--color-text-muted:#a1a1a1;--color-text-subtle:#737373;
+--color-brand-50:#171717;--color-brand-100:#262626;--color-brand-200:#333333;--color-brand-300:#a1a1a1;
+--color-brand-400:#d4d4d4;--color-brand-500:#fafafa;--color-brand-600:#fafafa;--color-brand-700:#e5e5e5;
+--color-brand-800:#a1a1a1;--color-brand-900:#737373;
+--color-primary:#fafafa;--color-primary-hover:#e5e5e5;--color-accent:#fafafa;--color-on-primary:#000000;
+--color-danger:#f87171;--color-success:#4ade80;--color-warning:#fbbf24;--color-info:#3291ff;
+--shadow-soft:none;--shadow-warm:none;--shadow-elevated:0 8px 24px #00000080;
+--shadow-elev:0 8px 24px #00000066;--shadow-focus:0 0 0 3px #ffffff2e;
+--lg-tint:#111111;--lg-tint-strong:#171717;--lg-tint-clear:#0a0a0a;--lg-blur:0px;--lg-blur-strong:0px;
+--lg-saturate:100%;--lg-brightness:1;--lg-border:#262626;--lg-border-strong:#333333;
+--lg-rim-top:transparent;--lg-rim-bottom:transparent;--lg-rim-side:transparent;
+--lg-sheen:none;--lg-sheen-soft:none;--lg-shadow:none;--lg-shadow-lift:0 8px 24px #00000080;
+--lg-inset-bg:#0a0a0a;--lg-inset-rim:none;--lg-glow:transparent;
+--lg-surface-tint:#111111;--lg-pane-tint:#0a0a0a;--lg-pane-flow-tint:#111111;
+--lg-surface-border:#262626;--lg-surface-border-hover:#404040;--lg-edge:transparent}
+/* typography ala Geist */
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+letter-spacing:-.011em;line-height:1.5;font-variant-numeric:tabular-nums;
+background-color:var(--color-bg);color:var(--color-text)}
+h1,h2,h3,h4{letter-spacing:-.025em;font-weight:600}
+code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0}
+::selection{background:var(--color-text);color:var(--color-bg)}
+/* flat surfaces, no glass/glow/wallpaper */
+.lg-stage{background:var(--color-bg)!important;background-image:none!important}
+.lg-glass,.lg-glass-strong,.lg-glass-clear,.lg-surface,.lg-pane,.lg-pane-flow,.lg-menu,.lg-toast,.lg-elevated{
+backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-image:none!important}
+.lg-glass,.lg-surface{background-color:var(--color-surface)!important;border:1px solid var(--color-border)!important;box-shadow:none!important}
+.lg-glass-strong,.lg-menu,.lg-toast{background-color:var(--color-surface)!important;border:1px solid var(--color-border)!important;box-shadow:var(--shadow-elevated)!important}
+.lg-pane,.lg-pane-flow{background-color:var(--color-bg)!important}
+.lg-scrim{background:#00000080!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.btn-cta{animation:none!important}
+.card-soft,.card-elev{box-shadow:none!important}
+/* nav */
+.lg-nav-item{border-radius:8px}
+.lg-nav-item:hover{background-color:var(--color-surface-2)}
+.lg-nav-active,.dark .lg-nav-item.lg-nav-active,.lg-nav-item.lg-nav-active:hover{
+background-color:var(--color-surface-3)!important;color:var(--color-text)!important;box-shadow:none!important}
+.lg-segment-active{background-color:var(--color-surface)!important;color:var(--color-text)!important;box-shadow:0 1px 2px #00000014!important;border:1px solid var(--color-border)}
+/* primary buttons (incl. hardcoded orange arbitrary classes) */
+.bg-primary{color:var(--color-on-primary)!important}
+.bg-\[\#e56a4a\]{background-color:var(--color-primary)!important;color:var(--color-on-primary)!important}
+.hover\:bg-\[\#c24a2f\]:hover{background-color:var(--color-primary-hover)!important}
+.text-\[\#e56a4a\]{color:var(--color-text)!important}
+.border-\[\#e56a4a\]{border-color:var(--color-border)!important}
+.ring-\[\#e56a4a\]{--tw-ring-color:var(--color-border)!important}
+/* form controls */
+input,select,textarea{border-radius:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--color-text-subtle)!important;box-shadow:0 0 0 3px var(--color-surface-3)!important}
+:focus-visible{outline:2px solid var(--color-text-subtle);outline-offset:2px}
+button{letter-spacing:-.011em}
+button,a{-webkit-tap-highlight-color:transparent}
+/* tables & data */
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--color-text-muted);text-align:left}
+th,td{border-color:var(--color-border-subtle)}
+pre{overflow-x:auto;max-width:100%}
+img,svg,video{max-width:100%}
+/* scrollbars */
+*{scrollbar-width:thin;scrollbar-color:var(--color-surface-3) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--color-surface-3);border-radius:8px}
+*::-webkit-scrollbar-track{background:transparent}
+/* react-flow topology neutral */
+.react-flow{--xy-edge-stroke-default:var(--color-border);--xy-connectionline-stroke-default:var(--color-text-subtle);
+--xy-background-color-default:var(--color-bg);background:var(--color-bg)!important}
+/* radius normalization for oversized cards/dialogs */
+[class*="rounded-[28px]"],[class*="rounded-[26px]"],[class*="rounded-[24px]"]{border-radius:12px!important}
+[class*="rounded-[20px]"]{border-radius:12px!important}
+/* responsive: no horizontal overflow, usable dialogs/tables on phones */
+html,body{overflow-x:clip;max-width:100%}
+[role="dialog"],[role="alertdialog"]{max-width:calc(100vw - 2rem);max-height:calc(100dvh - 2rem);overflow-y:auto}
+.lg-mobile-sidebar{max-width:min(85vw,320px)}
+@media (max-width:768px){
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  input,select,textarea{font-size:16px}
+  h1{font-size:1.5rem;line-height:1.2}
+}
+@media (pointer:coarse){
+  button{min-height:38px}
+  .lg-btn-compact{min-height:38px;height:auto}
+}
+
+.lg-stage:before,.lg-stage:after{background:none!important;content:none!important}
+
+/* === ZamRouter visual bugfix: switch, toolbar HP, ikon === */
+/* Switch: jangan ikut min-height tombol sentuh; track/thumb kontras Vercel */
+button[role="switch"]{min-height:0!important;min-width:0!important;padding:0!important;flex:none;border:1px solid transparent;box-sizing:border-box}
+button[role="switch"]>span{flex:none;box-sizing:border-box}
+.dark button[role="switch"][aria-checked="true"]{background-color:#fafafa!important;border-color:#fafafa}
+.dark button[role="switch"][aria-checked="true"]>span{background-color:#000000!important;box-shadow:none}
+.dark button[role="switch"][aria-checked="false"]{background-color:#262626!important;border-color:#333333}
+.dark button[role="switch"][aria-checked="false"]>span{background-color:#d4d4d4!important;box-shadow:none}
+button[role="switch"][aria-checked="true"]{background-color:#171717!important;border-color:#171717}
+button[role="switch"][aria-checked="true"]>span{background-color:#ffffff!important;box-shadow:0 1px 2px #00000026}
+button[role="switch"][aria-checked="false"]{background-color:#eaeaea!important;border-color:#d4d4d4}
+button[role="switch"][aria-checked="false"]>span{background-color:#ffffff!important;box-shadow:0 1px 2px #00000026}
+.dark button[role="switch"]:focus-visible{outline:2px solid #fafafa;outline-offset:2px}
+button[role="switch"]:focus-visible{outline:2px solid #171717;outline-offset:2px}
+button[role="switch"]:disabled{opacity:.5;cursor:not-allowed}
+/* Checkbox/radio: accent mengikuti tema, ukuran tidak membesar */
+input[type="checkbox"],input[type="radio"]{accent-color:var(--color-text);flex:none;min-height:0!important;min-width:0!important}
+/* Ikon: ukuran konsisten, tidak gepeng/membesar */
+.material-symbols-outlined{flex:none;line-height:1;vertical-align:middle}
+button>svg,a>svg{flex:none}
+button:has(>svg:only-child),button:has(>.material-symbols-outlined:only-child){display:inline-flex;align-items:center;justify-content:center}
+/* Header: tombol ikon di pill tema/bahasa/profil rapi, tidak overflow pill */
+.lg-stage header button{min-height:0}
+header>div:nth-of-type(3)>div.lg-inset{display:flex;align-items:center;gap:2px;padding:2px}
+header>div:nth-of-type(3)>div.lg-inset>button{height:32px;min-width:36px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+header>div:nth-of-type(3)>div.lg-inset>button svg{width:20px;height:20px}
+/* Filter select: chevron jelas + ruang kanan */
+header select[aria-label="Filter"]{padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+header select[aria-label="Filter"],header input[aria-label]{min-height:0}
+/* Toolbar HP: filter+search turun jadi baris kedua full-width, tidak tumpang tindih/terpotong */
+@media (max-width:768px){
+  header:has(select[aria-label="Filter"]),header:has(>div input[placeholder]){flex-wrap:wrap;row-gap:8px}
+  header:has(select[aria-label="Filter"])>div:nth-of-type(3),header:has(>div input[placeholder])>div:nth-of-type(3){display:contents}
+  header>div:nth-of-type(3)>div:has(>select[aria-label="Filter"]){order:3;flex:0 0 118px;width:auto!important;min-width:96px}
+  header>div:nth-of-type(3)>div:has(>input[placeholder]){order:4;flex:1 1 0;width:auto!important;min-width:0}
+  header>div:nth-of-type(3)>div:has(>input[placeholder])>input{width:100%;min-width:0}
+  header>div:nth-of-type(3)>div.lg-inset{order:2;flex:none;margin-left:auto}
+  header:has(select[aria-label="Filter"])>div:nth-of-type(2),header:has(>div input[placeholder])>div:nth-of-type(2){flex:1 1 auto;min-width:0}
+}
+@media (pointer:coarse){
+  button[role="switch"]{min-height:0!important}
+  button:has(>svg:only-child),button:has(>.material-symbols-outlined:only-child){min-height:36px;min-width:36px}
+  header>div:nth-of-type(3)>div.lg-inset>button{min-height:32px;min-width:36px}
+}
+
+/* === ZamRouter bugfix: switch Auto-scan panel Proxy Pools === */
+/* Panel auto-proxy ditambah via patch bundle, jadi class Tailwind baru
+   (top-0.5/left-0.5/left-[22px]) tidak ter-generate di CSS build;
+   thumb switch jatuh meluber ke bawah track. Definisikan utilitasnya. */
+.top-0\.5{top:.125rem}
+.left-0\.5{left:.125rem}
+.left-\[22px\]{left:22px}
+.bg-zinc-500{background-color:#71717a}
+.bg-zinc-600{background-color:#52525b}
+
+/* topology edges visible when idle (darkminimal) */
+.react-flow{--color-border:#a3a3a3;--xy-edge-stroke-default:#a3a3a3;--xy-connectionline-stroke-default:#a3a3a3}
+.dark .react-flow{--color-border:#525252;--xy-edge-stroke-default:#525252;--xy-connectionline-stroke-default:#737373}
+.react-flow__edge-path:not(.topology-edge-kame){stroke-width:1.6px!important;opacity:.9!important}
+.react-flow__node{opacity:1!important}
+@media (max-width:768px){.react-flow__panel.bottom.left{left:auto;right:0}}
+
+/* topology edges: visible at fitView scale on phones */
+.react-flow{--topology-edge-idle:#737373}
+.dark .react-flow{--topology-edge-idle:#a3a3a3}
+.react-flow__edge-path:not(.topology-edge-kame){vector-effect:non-scaling-stroke;stroke-width:2px!important;opacity:1!important}
+
+/* === ZamRouter Usage UI (darkminimal Vercel) === */
+@keyframes zam-usage-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.zam-usage{gap:1rem!important}
+.zam-usage>*{animation:zam-usage-in .45s cubic-bezier(.22,1,.36,1) both}
+.zam-usage>*:nth-child(2){animation-delay:.05s}
+.zam-usage>*:nth-child(3){animation-delay:.1s}
+.zam-usage>*:nth-child(4){animation-delay:.15s}
+.zam-usage>*:nth-child(5){animation-delay:.2s}
+/* segmented controls + selects: neutral, no orange */
+.zam-usage button[class*="bg-[#e56a4a]"]{background:var(--color-text)!important;color:var(--color-bg)!important;box-shadow:none!important}
+.zam-usage select{border:1px solid var(--color-border);border-radius:10px;background-color:var(--color-surface)}
+/* stat cards */
+.zam-usage-stats{gap:.75rem!important}
+.zam-stat{position:relative;align-items:flex-start!important;text-align:left!important;gap:.35rem!important;
+  padding:1rem 1.1rem!important;border-radius:14px!important;overflow:hidden;
+  transition:border-color .2s ease,transform .2s ease}
+.zam-stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--color-text);opacity:.85}
+.zam-stat:nth-child(2)::before{background:var(--color-primary)}
+.zam-stat:nth-child(3)::before{background:var(--color-info)}
+.zam-stat:nth-child(4)::before{background:var(--color-success)}
+.zam-stat:nth-child(5)::before{background:var(--color-warning)}
+.zam-stat:hover{border-color:var(--color-text-subtle)!important;transform:translateY(-1px)}
+.zam-stat>span:first-child{font-size:11px!important;letter-spacing:.09em;font-weight:600}
+.zam-stat>span:nth-child(2){font-size:1.65rem!important;line-height:1.15;font-weight:650;letter-spacing:-.03em}
+@media (max-width:639px){
+  .zam-usage-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .zam-stat:last-child{grid-column:span 2}
+  .zam-stat>span:nth-child(2){font-size:1.35rem!important}
+}
+/* topology + recent row */
+.zam-usage-flow{gap:1rem!important}
+.zam-usage .react-flow{border:1px solid var(--color-border);border-radius:16px;
+  background-color:var(--color-surface);
+  background-image:radial-gradient(circle,#d4d4d4 1px,transparent 1.1px);
+  background-size:22px 22px}
+.dark .zam-usage .react-flow{background-color:#0a0a0a;background-image:radial-gradient(circle,#262626 1px,transparent 1.1px)}
+.zam-usage .react-flow__node>div{box-shadow:0 1px 2px #00000014}
+.dark .zam-usage .react-flow__node>div{box-shadow:0 4px 16px #00000066}
+.zam-usage .react-flow__controls{border:1px solid var(--color-border);border-radius:10px;overflow:hidden;box-shadow:none}
+.zam-usage .react-flow__controls-button{background:var(--color-surface);border-bottom:1px solid var(--color-border-subtle);color:var(--color-text)}
+.zam-usage .react-flow__controls-button:hover{background:var(--color-surface-2)}
+.zam-usage .react-flow__controls-button svg{fill:currentColor}
+/* recent requests */
+.zam-recent{border-radius:16px!important}
+.zam-recent>div:first-child{padding:.9rem 1rem .7rem!important}
+.zam-recent>div:first-child span{font-size:11px;letter-spacing:.09em;color:var(--color-text)!important}
+.zam-recent table{font-size:12.5px!important}
+.zam-recent thead th{padding:.55rem .75rem!important;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.zam-recent tbody td{padding:.6rem .75rem!important;vertical-align:middle}
+.zam-recent tbody tr{transition:background-color .15s ease}
+.zam-recent tbody td:nth-child(2){font-size:12px;color:var(--color-text-main)}
+.zam-recent tbody td:nth-child(3){font-variant-numeric:tabular-nums}
+.zam-recent tbody td:first-child span{width:7px!important;height:7px!important;box-shadow:0 0 0 3px #4ade8022}
+@media (max-width:639px){
+  .zam-recent{height:420px!important}
+  .zam-recent tbody td:nth-child(2){max-width:118px!important}
+  .zam-recent thead th,.zam-recent tbody td{padding-left:.55rem!important;padding-right:.55rem!important}
+}
+/* section cards + tables below */
+.zam-usage .lg-surface{border-radius:16px}
+.zam-usage table th{letter-spacing:.04em}
+.zam-usage tbody tr{transition:background-color .15s ease}
+@media (prefers-reduced-motion:reduce){
+  .zam-usage>*{animation:none}
+  .zam-stat{transition:none}
+  .zam-stat:hover{transform:none}
+}
+
+/* === ZamRouter Usage bugfix: topology edges + legend + recent === */
+/* ROOT CAUSE edges hilang: aturan global img,svg,video{max-width:100%} dari redesign
+   membuat svg edge react-flow kolaps (lebar 0). Kecualikan svg edge. */
+.react-flow__edges svg{max-width:none!important;overflow:visible!important}
+.react-flow{--topology-edge-idle:#525252}
+.dark .react-flow{--topology-edge-idle:#d4d4d4}
+.react-flow__edge-path:not(.topology-edge-kame){stroke:var(--topology-edge-idle)!important;stroke-width:2.5px!important;opacity:1!important;vector-effect:non-scaling-stroke}
+/* legenda tidak terpotong: container topologi tinggi otomatis, flow fixed */
+.zam-usage-flow>div:first-child{height:auto!important;display:flex;flex-direction:column}
+.zam-usage-flow .react-flow{height:340px!important;flex:none}
+@media(min-width:640px){.zam-usage-flow .react-flow{height:480px!important}}
+.zam-usage-flow>div:first-child>div:last-child{padding:.55rem .35rem .8rem!important}
+/* zoom controls horizontal pojok kanan bawah, tidak menimpa node */
+.zam-usage .react-flow__panel.bottom.left{left:auto!important;right:10px!important;bottom:10px!important;margin:0!important}
+.zam-usage .react-flow__controls{display:flex!important;flex-direction:row!important}
+.zam-usage .react-flow__controls-button{width:30px!important;height:30px!important;border-bottom:0!important;border-right:1px solid var(--color-border)}
+.zam-usage .react-flow__controls-button:last-child{border-right:0!important}
+/* recent requests: kolom waktu utuh, model tidak terpotong berlebihan */
+.zam-recent table{table-layout:fixed!important;width:100%!important;min-width:0!important}
+.zam-recent th:nth-child(1),.zam-recent td:nth-child(1){width:20px!important}
+.zam-recent th:nth-child(3),.zam-recent td:nth-child(3){width:96px!important}
+.zam-recent th:nth-child(4),.zam-recent td:nth-child(4){width:64px!important;white-space:nowrap!important}
+.zam-recent td:nth-child(2){max-width:none!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:768px){
+.zam-recent table{font-size:11.5px!important}
+.zam-recent thead th,.zam-recent tbody td{padding:.55rem .4rem!important}
+.zam-recent th:nth-child(3),.zam-recent td:nth-child(3){width:88px!important}
+.zam-recent th:nth-child(4),.zam-recent td:nth-child(4){width:58px!important}
+}
+@media(max-width:768px){
+.zam-recent th:nth-child(1),.zam-recent td:nth-child(1){width:16px!important}
+.zam-recent th:nth-child(3),.zam-recent td:nth-child(3){width:102px!important}
+.zam-recent td:nth-child(2){font-size:10.5px!important;letter-spacing:-.02em}
+.zam-recent thead th,.zam-recent tbody td{padding-left:.3rem!important;padding-right:.3rem!important}
+}
+
+/* === ZamRouter Proxy Pools UI: sederhana ala xrouter, darkminimal === */
+.zam-proxy{gap:1rem!important}
+@media(min-width:640px){.zam-proxy{gap:1.25rem!important}}
+.zam-proxy h1{letter-spacing:-.02em}
+/* header actions: wrap rapi, tidak bertumpuk full-width di HP */
+.zam-proxy-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.zam-proxy-actions>div{position:relative}
+/* auto proxy tiers */
+.zam-proxy-auto{display:flex;flex-direction:column;gap:.6rem}
+.zam-proxy-tier{display:flex;flex-direction:column;gap:.75rem;border:1px solid var(--color-border);
+  border-radius:12px;background:var(--color-surface);padding:.85rem 1rem}
+@media(min-width:768px){.zam-proxy-tier{flex-direction:row;align-items:center;justify-content:space-between}}
+.zam-proxy-tier-main{display:flex;align-items:flex-start;gap:.7rem;min-width:0;flex:1}
+.zam-proxy-icon{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--color-border);border-radius:9px;color:var(--color-text-main);background:var(--color-surface-2)}
+.zam-proxy-icon .material-symbols-outlined{font-size:19px}
+.zam-proxy-tier-text{min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.zam-proxy-tier-title{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--color-text-main)}
+.zam-proxy-tier-sub{font-size:11.5px;line-height:1.45;color:var(--color-text-muted);margin:0;overflow-wrap:anywhere}
+.zam-proxy-tier-meta{font-size:11px;color:var(--color-text-muted);margin:0;font-variant-numeric:tabular-nums}
+.zam-proxy-pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--color-border);
+  border-radius:999px;padding:.1rem .5rem;font-size:9.5px;font-weight:600;letter-spacing:.08em;
+  color:var(--color-text-muted);font-family:ui-monospace,monospace}
+.zam-proxy-pill .zam-proxy-dot{width:6px;height:6px;border-radius:999px;background:var(--color-text-subtle);flex:none}
+.zam-proxy-pill.is-on{color:#34d399;border-color:#34d39955;background:#34d39914}
+.zam-proxy-pill.is-on .zam-proxy-dot{background:#34d399;animation:zam-proxy-pulse 1.6s ease-in-out infinite}
+@keyframes zam-proxy-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.zam-proxy-warn{display:flex;gap:.45rem;align-items:flex-start;margin:0;padding:0 .25rem;
+  font-size:11px;line-height:1.5;color:var(--color-text-muted)}
+.zam-proxy-warn .material-symbols-outlined{font-size:14px;flex:none;margin-top:1px;color:#f59e0b}
+/* controls */
+.zam-proxy-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;flex:none;
+  border-top:1px solid var(--color-border-subtle);padding-top:.75rem}
+@media(min-width:768px){.zam-proxy-controls{border-top:0;padding-top:0;justify-content:flex-end}}
+.zam-proxy-field{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--color-border);
+  border-radius:9px;background:var(--color-surface-2);padding:.3rem .55rem;font-size:11.5px;color:var(--color-text-muted)}
+.zam-proxy-input{width:3.6rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);
+  color:var(--color-text-main);padding:.28rem .4rem;font-size:12.5px;text-align:center;
+  font-variant-numeric:tabular-nums;outline:none}
+.zam-proxy-input:focus{border-color:var(--color-text-subtle)}
+.zam-proxy-input:disabled{opacity:.5}
+.zam-proxy-switchwrap{display:inline-flex;align-items:center;gap:.5rem;font-size:11.5px;color:var(--color-text-muted);cursor:pointer}
+.zam-proxy-switch{position:relative;flex:none;width:44px;height:24px;min-height:24px!important;border:0;
+  border-radius:999px;background:#3f3f46;cursor:pointer;transition:background-color .2s ease;padding:0}
+html:not(.dark) .zam-proxy-switch{background:#d4d4d8}
+.zam-proxy-switch.is-on{background:#10b981}
+.zam-proxy-thumb{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:999px;
+  background:#fff;box-shadow:0 1px 3px #0006;transition:left .2s ease}
+.zam-proxy-switch.is-on .zam-proxy-thumb{left:22px}
+.zam-proxy-switch:disabled{opacity:.55;cursor:default}
+/* list card */
+.zam-proxy-list{border-radius:14px!important}
+.zam-proxy-list select{border-radius:9px!important}
+.zam-proxy-list .divide-y>div{padding-top:.85rem;padding-bottom:.85rem}
+.zam-proxy-list p.truncate{font-family:ui-monospace,monospace;font-size:11.5px}
+@media(max-width:639px){
+  .zam-proxy-actions>*{flex:1 1 28%;min-width:0}
+  .zam-proxy-actions button{width:100%;justify-content:center}
+  .zam-proxy-controls>*{flex:1 1 auto}
+  .zam-proxy-controls .zam-proxy-field{justify-content:space-between}
+  .zam-proxy-switchwrap{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.zam-proxy-pill.is-on .zam-proxy-dot{animation:none}}
+
+/* === ZamRouter Proxy Pools fix: ikon subset + toolbar/filter HP === */
+.zam-proxy-icon{overflow:hidden}
+.zam-proxy-icon .material-symbols-outlined{width:1em;height:1em;overflow:hidden;line-height:1;flex:none}
+.zam-proxy-list{margin-top:.25rem}
+.zam-proxy-list>div:first-child{flex-wrap:wrap}
+@media(max-width:639px){
+  .zam-proxy-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .zam-proxy-actions>*{min-width:0}
+  .zam-proxy-actions>*:last-child{grid-column:1/-1}
+  .zam-proxy-actions button{width:100%;justify-content:center;white-space:nowrap;padding-left:.5rem;padding-right:.5rem;font-size:13px}
+  .zam-proxy-list{padding:1rem!important}
+  .zam-proxy-list>div:first-child{gap:.5rem}
+  .zam-proxy-list select{max-width:100%}
+}
+
+/* ===== ZamRouter Endpoint & Key UI (scoped) ===== */
+.zam-endpoint{gap:1rem!important}
+@media(min-width:640px){.zam-endpoint{gap:1.25rem!important}}
+.zam-endpoint .zam-ep-card{border-radius:16px!important}
+.zam-endpoint .zam-ep-title{letter-spacing:-.02em;font-size:16px!important;margin-bottom:.9rem!important}
+.zam-endpoint .zam-ep-title-icon{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface-2);color:var(--color-text-main)!important;font-size:18px;overflow:hidden}
+.zam-endpoint .zam-ep-rows{gap:.55rem!important}
+/* endpoint rows: label pill + mono URL + big copy */
+.zam-endpoint .zam-ep-row{display:flex;align-items:center;gap:.5rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);padding:.45rem .5rem .45rem .65rem;min-width:0}
+.zam-endpoint .zam-ep-label{flex:none;min-width:64px!important;height:auto!important;padding:.28rem .55rem;border:1px solid var(--color-border-subtle);border-radius:999px;background:var(--color-surface-2);font-size:10px!important;font-weight:600;letter-spacing:.09em;text-transform:uppercase;justify-content:center;color:var(--color-text-muted)}
+.zam-endpoint .zam-ep-row input{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:12.5px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding-left:.15rem!important;padding-right:.15rem!important;color:var(--color-text-main);min-width:0;text-overflow:ellipsis}
+.zam-endpoint .zam-ep-row>div{flex:1;min-width:0}
+.zam-endpoint .zam-ep-row button{flex:none;min-width:40px;min-height:40px;border:1px solid var(--color-border);border-radius:10px!important;background:var(--color-surface-2);color:var(--color-text-main)}
+.zam-endpoint .zam-ep-row button:hover{border-color:var(--color-text-subtle)}
+.zam-endpoint .zam-ep-row .material-symbols-outlined{overflow:hidden;flex:none}
+/* require api key panel */
+.zam-endpoint .zam-ep-require{gap:1rem;border:1px solid var(--color-border)!important;border-radius:12px;background:var(--color-surface);padding:.85rem 1rem!important;margin-bottom:1rem!important}
+.zam-endpoint .zam-ep-require p{margin:0}
+.zam-endpoint .zam-ep-require .text-sm{font-size:12px!important;line-height:1.45}
+/* key list */
+.zam-endpoint .zam-ep-keylist{gap:.55rem}
+.zam-endpoint .zam-ep-key{border:1px solid var(--color-border)!important;border-radius:12px;background:var(--color-surface);padding:.8rem .9rem!important}
+.zam-endpoint .zam-ep-keyname{font-size:13.5px!important;font-weight:600;letter-spacing:-.01em;color:var(--color-text-main)}
+.zam-endpoint .zam-ep-keycode{display:inline-block;max-width:100%;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-2);padding:.32rem .55rem;font-size:11.5px!important;line-height:1.5;color:var(--color-text-muted);overflow-wrap:anywhere}
+.zam-endpoint .zam-ep-key button{flex:none}
+.zam-endpoint .zam-ep-keyactions{align-self:start}
+.zam-endpoint .zam-ep-keyactions button{width:34px;height:34px;border:1px solid var(--color-border-subtle);border-radius:9px!important;background:var(--color-surface-2)}
+.zam-endpoint .zam-ep-keymeta{border-top:1px solid var(--color-border-subtle);padding-top:.55rem;font-variant-numeric:tabular-nums}
+.zam-endpoint .zam-ep-empty{padding-top:2.25rem!important;padding-bottom:2.25rem!important;border:1px dashed var(--color-border);border-radius:12px}
+@media(max-width:480px){
+  .zam-endpoint .zam-ep-label{min-width:56px!important;padding:.24rem .4rem}
+  .zam-endpoint .zam-ep-row{padding:.4rem}
+  .zam-endpoint .zam-ep-row input{font-size:11.5px!important}
+  .zam-endpoint .zam-ep-keys-head{gap:.6rem}
+  .zam-endpoint .zam-ep-key{padding:.75rem!important}
+}
+@media(prefers-reduced-motion:reduce){.zam-endpoint *{transition:none!important}}
+
+/* === ZamRouter bugfix: Endpoint switch key + tombol Enable Tailscale === */
+/* Aturan tombol aksi key (34x34) ikut mengenai switch pause sehingga
+   track pill 32x16 berubah kotak putih; kembalikan ukuran switch sm. */
+.zam-endpoint .zam-ep-keyactions button[role="switch"]{width:32px!important;height:16px!important;min-width:32px!important;min-height:0!important;border-radius:999px!important;border:1px solid transparent!important;align-self:center}
+.zam-endpoint .zam-ep-keyactions button[role="switch"]>span{width:12px!important;height:12px!important}
+/* Aturan tombol baris endpoint menimpa tombol primary/gradien Enable:
+   background shorthand menghapus gradien Tailscale sementara teks
+   text-white! tetap putih. Pulihkan kontras semua state. */
+.zam-endpoint .zam-ep-row button.lg-btn-compact{background-color:#171717!important;background-image:none!important;color:#ffffff!important;border-color:transparent!important}
+.dark .zam-endpoint .zam-ep-row button.lg-btn-compact{background-color:#fafafa!important;color:#000000!important}
+.zam-endpoint .zam-ep-row button.bg-linear-to-r{background-color:#6366f1!important;background-image:linear-gradient(to right,#6366f1,#a855f7)!important;color:#ffffff!important;border-color:transparent!important}
+.zam-endpoint .zam-ep-row button.lg-btn-compact:disabled{opacity:.55;cursor:not-allowed}
+.zam-endpoint .zam-ep-row button[title^="Disable"]{color:#ef4444!important}
+
+/* === Endpoint Tunnel/Tailscale: sportif rapi (2026-12-21) === */
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{position:relative;overflow:hidden;border-radius:14px;padding:.55rem .6rem .55rem .85rem;gap:.6rem;background:linear-gradient(180deg,var(--color-surface-2),transparent 140%),var(--color-surface)}
+.zam-endpoint .zam-ep-tunnel::before,.zam-endpoint .zam-ep-ts::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.zam-endpoint .zam-ep-tunnel::before{background:var(--color-text-main)}
+.zam-endpoint .zam-ep-ts::before{background:linear-gradient(180deg,#6366f1,#a855f7)}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{gap:.35rem;min-width:0!important;padding:.34rem .65rem;font-size:10.5px!important;font-weight:700;letter-spacing:.1em;color:var(--color-text-main)}
+.zam-endpoint .zam-ep-label-icon{font-size:15px!important;line-height:1;overflow:hidden;flex:none}
+.zam-endpoint .zam-ep-ts .zam-ep-label-icon{color:#818cf8}
+.zam-endpoint .zam-ep-on::after{content:"";width:7px;height:7px;border-radius:999px;background:#22c55e;box-shadow:0 0 0 3px #22c55e2e;flex:none;animation:zam-ep-pulse 2s ease-in-out infinite}
+@keyframes zam-ep-pulse{0%,100%{box-shadow:0 0 0 3px #22c55e2e}50%{box-shadow:0 0 0 5px #22c55e14}}
+/* Enable buttons: pill tegas, mudah diketuk */
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact,.zam-endpoint .zam-ep-ts button.lg-btn-compact{min-height:42px;padding:.55rem 1.15rem;border-radius:999px!important;font-weight:650;letter-spacing:.01em;gap:.45rem;box-shadow:0 1px 2px #00000026;transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease}
+.zam-endpoint .zam-ep-ts button.bg-linear-to-r{box-shadow:0 4px 14px #6366f140}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:hover:not(:disabled),.zam-endpoint .zam-ep-ts button.lg-btn-compact:hover:not(:disabled){transform:translateY(-1px)}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:active:not(:disabled),.zam-endpoint .zam-ep-ts button.lg-btn-compact:active:not(:disabled){transform:scale(.98)}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:focus-visible,.zam-endpoint .zam-ep-ts button.lg-btn-compact:focus-visible{outline:2px solid var(--color-text-subtle);outline-offset:2px}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact .material-symbols-outlined,.zam-endpoint .zam-ep-ts button.lg-btn-compact .material-symbols-outlined{font-size:18px!important;overflow:hidden;flex:none}
+/* status loading/error/reconnecting */
+.zam-endpoint .zam-ep-state{height:42px!important;border-radius:11px!important;padding:0 .8rem!important;font-size:12.5px!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zam-endpoint .zam-ep-state .material-symbols-outlined{font-size:16px!important;overflow:hidden;flex:none}
+/* aktif: URL mono dalam pill + aksi rapi */
+.zam-endpoint .zam-ep-tunnel input,.zam-endpoint .zam-ep-ts input{height:42px;background:var(--color-surface-2)!important;border:1px solid var(--color-border-subtle)!important;border-radius:11px;padding:.5rem .7rem!important}
+.zam-endpoint .zam-ep-tunnel>button:not(.lg-btn-compact),.zam-endpoint .zam-ep-ts>button:not(.lg-btn-compact){width:42px;height:42px;border-radius:11px!important;transition:transform .15s ease,background .15s ease,color .15s ease}
+.zam-endpoint .zam-ep-tunnel>button:not(.lg-btn-compact):active,.zam-endpoint .zam-ep-ts>button:not(.lg-btn-compact):active{transform:scale(.96)}
+/* peringatan password: jelas tapi rapi */
+.zam-endpoint .zam-ep-warn{align-items:flex-start!important;gap:.6rem;border-radius:12px!important;padding:.75rem .85rem!important}
+.zam-endpoint .zam-ep-warn>.material-symbols-outlined{margin-top:1px!important;font-size:17px!important;overflow:hidden;flex:none}
+.zam-endpoint .zam-ep-warn p{font-size:12.5px!important;line-height:1.5}
+.zam-endpoint .zam-ep-warn a{flex:none;border:1px solid currentColor;border-radius:999px;padding:.32rem .7rem;text-decoration:none!important;font-weight:650;white-space:nowrap;transition:opacity .15s ease,transform .15s ease}
+.zam-endpoint .zam-ep-warn a:hover{opacity:.85}
+.zam-endpoint .zam-ep-warn a:active{transform:scale(.97)}
+@media (max-width:640px){
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{padding:.5rem .5rem .5rem .75rem;gap:.45rem}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{padding:.3rem .5rem;font-size:9.5px!important;letter-spacing:.07em;gap:.28rem}
+.zam-endpoint .zam-ep-tunnel>button:not(.lg-btn-compact),.zam-endpoint .zam-ep-ts>button:not(.lg-btn-compact){width:38px;height:38px;min-width:38px;min-height:38px}
+.zam-endpoint .zam-ep-tunnel input,.zam-endpoint .zam-ep-ts input{font-size:11px!important;padding:.5rem .55rem!important}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact,.zam-endpoint .zam-ep-ts button.lg-btn-compact{flex:1;justify-content:center}
+.zam-endpoint .zam-ep-warn{flex-wrap:wrap}
+.zam-endpoint .zam-ep-warn p{flex:1 1 160px}
+}
+@media (prefers-reduced-motion:reduce){
+.zam-endpoint .zam-ep-on::after{animation:none}
+.zam-endpoint .zam-ep-tunnel button,.zam-endpoint .zam-ep-ts button,.zam-endpoint .zam-ep-warn a{transition:none}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:hover,.zam-endpoint .zam-ep-ts button.lg-btn-compact:hover{transform:none}
+}
+
+/* === Endpoint rows: rapih lurus sejajar (2026-12-21) === */
+.zam-endpoint .zam-ep-rows{gap:.5rem!important}
+.zam-endpoint .zam-ep-row,.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{display:flex;align-items:center;gap:.65rem;min-height:56px;padding:.5rem .6rem .5rem .8rem;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);overflow:visible}
+.zam-endpoint .zam-ep-tunnel::before,.zam-endpoint .zam-ep-ts::before{content:none!important}
+.zam-endpoint .zam-ep-label,.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{flex:none;width:112px;min-width:112px!important;height:38px;padding:0;border:0;border-radius:0;background:transparent;justify-content:flex-start;gap:.4rem;font-size:11px!important;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-muted)}
+.zam-endpoint .zam-ep-label-icon{font-size:16px!important;color:var(--color-text-muted)}
+.zam-endpoint .zam-ep-ts .zam-ep-label-icon{color:var(--color-text-muted)}
+.zam-endpoint .zam-ep-row>div{flex:1;min-width:0}
+.zam-endpoint .zam-ep-row input{height:38px;font-size:12.5px!important}
+.zam-endpoint .zam-ep-tunnel input,.zam-endpoint .zam-ep-ts input{height:38px;border-radius:8px;padding:.45rem .65rem!important;background:var(--color-surface-2)!important;border:1px solid var(--color-border-subtle)!important}
+.zam-endpoint .zam-ep-row>button:not(.lg-btn-compact){flex:none;width:38px;height:38px;min-width:38px;min-height:38px;border-radius:8px!important}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact,.zam-endpoint .zam-ep-ts button.lg-btn-compact{flex:none;width:132px;min-height:38px;height:38px;padding:0 1rem;border-radius:8px!important;font-weight:600;letter-spacing:0;gap:.4rem;justify-content:center;margin-left:auto;box-shadow:none;transform:none!important}
+.zam-endpoint .zam-ep-ts button.bg-linear-to-r{background-color:#171717!important;background-image:none!important;color:#ffffff!important;border-color:transparent!important;box-shadow:none}
+.dark .zam-endpoint .zam-ep-ts button.bg-linear-to-r{background-color:#fafafa!important;color:#000000!important}
+.zam-endpoint .zam-ep-state{flex:1;height:38px!important;border-radius:8px!important}
+.zam-endpoint .zam-ep-warn{border-radius:10px!important}
+.zam-endpoint .zam-ep-warn a{border-radius:8px}
+@media (max-width:640px){
+.zam-endpoint .zam-ep-row,.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{gap:.5rem;padding:.5rem .5rem .5rem .65rem}
+.zam-endpoint .zam-ep-label,.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{width:104px;min-width:104px!important;font-size:10.5px!important;letter-spacing:.06em}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact,.zam-endpoint .zam-ep-ts button.lg-btn-compact{flex:none;width:124px}
+.zam-endpoint .zam-ep-row input{font-size:11.5px!important}
+}
+
+@layer utilities{
+
+/* === Endpoint Tailscale Enable contrast fix (2026-12-21) ===
+   Tombol Tailscale membawa class gradien + text-white! dari markup asli;
+   e81 menetralkan latarnya jadi putih (dark) / hitam (light) tapi warna
+   teks turunan (ikon + label di dalam komponen tombol) tetap putih.
+   Paksa warna tombol DAN semua turunannya di semua state. */
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact,
+.zam-endpoint .zam-ep-ts button.lg-btn-compact{background-color:#171717!important;background-image:none!important;color:#ffffff!important;border-color:transparent!important;opacity:1}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact *,
+.zam-endpoint .zam-ep-ts button.lg-btn-compact *{color:#ffffff!important}
+.dark .zam-endpoint .zam-ep-tunnel button.lg-btn-compact,
+.dark .zam-endpoint .zam-ep-ts button.lg-btn-compact{background-color:#fafafa!important;background-image:none!important;color:#000000!important;border-color:transparent!important;opacity:1}
+.dark .zam-endpoint .zam-ep-tunnel button.lg-btn-compact *,
+.dark .zam-endpoint .zam-ep-ts button.lg-btn-compact *{color:#000000!important}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:hover,
+.zam-endpoint .zam-ep-ts button.lg-btn-compact:hover{background-color:#262626!important;background-image:none!important}
+.dark .zam-endpoint .zam-ep-tunnel button.lg-btn-compact:hover,
+.dark .zam-endpoint .zam-ep-ts button.lg-btn-compact:hover{background-color:#e5e5e5!important;background-image:none!important}
+.zam-endpoint .zam-ep-tunnel button.lg-btn-compact:disabled,
+.zam-endpoint .zam-ep-ts button.lg-btn-compact:disabled{opacity:.75!important;cursor:not-allowed}
+
+}
+
+/* ===== ZamRouter Endpoint mockup (scoped) ===== */
+.zam-endpoint{gap:1.1rem!important}
+.zam-endpoint .zam-ep-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.zam-endpoint .zam-ep-card:first-child .zam-ep-title{font-size:13px!important;font-weight:500;color:var(--color-text-muted);margin:0 0 .55rem .15rem!important}
+.zam-endpoint .zam-ep-card:first-child .zam-ep-title-icon{display:none!important}
+.zam-endpoint .zam-ep-rows{display:grid!important;grid-template-columns:1fr 1fr;gap:.8rem!important}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child{grid-column:1/-1;border-radius:16px;padding:.55rem;background:var(--color-surface)}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child .zam-ep-label{display:none!important}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child input{font-size:14px!important;padding-left:.7rem!important}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child button{width:48px;height:48px;min-width:48px;min-height:48px;border-radius:13px!important;background:#fafafa!important;color:#111!important;border:0!important}
+html:not(.dark) .zam-endpoint .zam-ep-rows>.zam-ep-row:first-child button{background:#171717!important;color:#fff!important}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{position:relative;flex-direction:column!important;align-items:stretch!important;min-height:196px;border-radius:18px!important;padding:1rem!important;overflow:hidden}
+.zam-endpoint .zam-ep-tunnel{background:linear-gradient(160deg,rgba(249,115,22,.16),var(--color-surface) 55%)!important}
+.zam-endpoint .zam-ep-ts{background:linear-gradient(160deg,rgba(59,130,246,.18),var(--color-surface) 55%)!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start;gap:.35rem;min-width:0!important;width:100%;padding:0!important;border:0!important;background:transparent!important;border-radius:0;text-transform:none!important;letter-spacing:0!important;font-family:inherit!important;font-size:17px!important;font-weight:700;color:var(--color-text-main)!important;height:auto!important}
+.zam-endpoint .zam-ep-label-icon{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font-size:26px!important;margin-bottom:.55rem;overflow:hidden}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label-icon{background:rgba(249,115,22,.22);color:#fb923c}
+.zam-endpoint .zam-ep-ts .zam-ep-label-icon{background:rgba(59,130,246,.25);color:#60a5fa}
+.zam-mock-lock{position:absolute;top:1rem;right:1rem;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:12px;color:var(--color-text-muted);font-size:20px!important;overflow:hidden}
+.zam-mock-sub{display:block;font-size:13.5px;font-weight:400;line-height:1.4;color:var(--color-text-muted)}
+.zam-mock-status{display:block;margin-top:.7rem;font-size:13px;font-weight:500;color:var(--color-text-muted)}
+.zam-endpoint .zam-ep-on .zam-mock-status{color:#22c55e}
+.zam-endpoint .zam-ep-tunnel>button.lg-btn-compact,.zam-endpoint .zam-ep-ts>button.lg-btn-compact{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:3;border:0!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{position:relative;z-index:2;margin-top:.7rem;height:auto!important;min-height:38px}
+.zam-endpoint .zam-ep-tunnel>div,.zam-endpoint .zam-ep-ts>div{width:100%}
+.zam-endpoint .zam-ep-warn{grid-column:1/-1;border-radius:14px!important}
+.zam-endpoint .zam-ep-keys-head{margin-bottom:.8rem!important}
+.zam-endpoint .zam-ep-keys-head .zam-ep-title{font-size:19px!important;margin:0!important}
+.zam-endpoint .zam-ep-keys-head .zam-ep-title-icon{display:none!important}
+.zam-endpoint .zam-ep-keys-head button{width:52px;height:52px;min-width:52px;border-radius:14px!important;background:#fafafa!important;color:#111!important;border:0!important;font-size:0!important}
+html:not(.dark) .zam-endpoint .zam-ep-keys-head button{background:#171717!important;color:#fff!important}
+.zam-endpoint .zam-ep-keys-head button .material-symbols-outlined{font-size:24px!important;color:inherit!important}
+.zam-endpoint .zam-ep-require{flex-direction:column!important;align-items:flex-start!important;gap:1rem;border-radius:18px!important;padding:1.1rem!important;background:var(--color-surface)}
+.zam-endpoint .zam-ep-require p:first-child{font-size:16px}
+.zam-endpoint button[role="switch"]{transform:scale(1.45);transform-origin:left center;margin:.35rem 0 .35rem .55rem}
+.zam-endpoint button[role="switch"][aria-checked="true"]{background-color:#22c55e!important;border-color:#22c55e!important}
+.zam-endpoint button[role="switch"][aria-checked="true"]>span{background-color:#fff!important}
+.zam-endpoint .zam-ep-keylist{gap:.8rem!important}
+.zam-endpoint .zam-ep-key{position:relative;display:flex!important;flex-direction:column;border-radius:18px!important;padding:1.05rem!important;background:var(--color-surface)}
+.zam-endpoint .zam-ep-keyname{font-size:16px!important;font-weight:700;padding-right:84px}
+.zam-endpoint .zam-ep-keymeta{position:absolute;top:2.35rem;left:1.05rem;border:0!important;padding:0!important;margin:0!important}
+.zam-endpoint .zam-ep-keymeta .text-xs{font-size:12.5px!important}
+.zam-endpoint .zam-ep-keycode{display:block;width:100%;margin-top:1.9rem;border:0!important;border-radius:12px;padding:.85rem .95rem;font-size:13.5px!important;color:var(--color-text-main)}
+.zam-endpoint .zam-ep-keyactions{display:grid!important;grid-template-columns:repeat(4,1fr);gap:.55rem;width:100%;margin-top:.65rem}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]){width:100%!important;height:48px;min-height:48px;border:1px solid var(--color-border)!important;border-radius:12px!important;background:var(--color-surface-2)!important;opacity:1!important}
+.zam-endpoint .zam-ep-keyactions>button[role="switch"]{position:absolute!important;top:1.15rem!important;right:1.35rem!important;transform:scale(1.5);transform-origin:right center;margin:0}
+@media(max-width:420px){.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{min-height:204px;padding:.9rem!important}.zam-mock-sub{font-size:12.5px}}
+@media(min-width:900px){.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{min-height:210px}}
+
+/* ===== ZamRouter Endpoint compact + page title (2026-12-21) ===== */
+.zam-endpoint{gap:.95rem!important}
+.zam-endpoint .zam-ep-page-title{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--color-text-main);margin:.1rem 0 -.15rem .15rem}
+/* Base URL card is now 2nd child (after h1): restore its small muted title */
+.zam-endpoint .zam-ep-card:nth-child(2) .zam-ep-title{font-size:12px!important;font-weight:500;color:var(--color-text-muted);margin:0 0 .45rem .15rem!important}
+.zam-endpoint .zam-ep-card:nth-child(2) .zam-ep-title-icon{display:none!important}
+.zam-endpoint .zam-ep-rows{gap:.65rem!important}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child{border-radius:14px;padding:.45rem}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child input{font-size:12.5px!important;padding-left:.6rem!important;height:42px}
+.zam-endpoint .zam-ep-rows>.zam-ep-row:first-child button{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:11px!important}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{min-height:172px;border-radius:16px!important;padding:.85rem!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{gap:.3rem;font-size:15px!important}
+.zam-endpoint .zam-ep-label-icon{width:45px;height:45px;border-radius:12px;font-size:23px!important;margin-bottom:.45rem}
+.zam-mock-lock{top:.85rem;right:.85rem;width:36px;height:36px;border-radius:10px;font-size:18px!important}
+.zam-mock-sub{font-size:12px}
+.zam-mock-status{margin-top:.55rem;font-size:11.5px}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{margin-top:.55rem;min-height:34px}
+.zam-endpoint .zam-ep-warn{border-radius:12px!important;padding:.65rem .75rem!important}
+.zam-endpoint .zam-ep-warn p{font-size:12px!important}
+.zam-endpoint .zam-ep-keys-head{margin-bottom:.65rem!important}
+.zam-endpoint .zam-ep-keys-head .zam-ep-title{font-size:17px!important}
+.zam-endpoint .zam-ep-keys-head button{width:45px;height:45px;min-width:45px;min-height:45px;border-radius:12px!important}
+.zam-endpoint .zam-ep-keys-head button .material-symbols-outlined{font-size:21px!important}
+.zam-endpoint .zam-ep-require{gap:.8rem;border-radius:16px!important;padding:.95rem!important}
+.zam-endpoint .zam-ep-require p:first-child{font-size:14.5px}
+.zam-endpoint .zam-ep-require p{font-size:12.5px}
+.zam-endpoint button[role="switch"]{transform:scale(1.28);margin:.3rem 0 .3rem .45rem}
+.zam-endpoint .zam-ep-keylist{gap:.65rem!important}
+.zam-endpoint .zam-ep-key{border-radius:16px!important;padding:.9rem!important}
+.zam-endpoint .zam-ep-keyname{font-size:14.5px!important;padding-right:72px}
+.zam-endpoint .zam-ep-keymeta{top:2.05rem;left:.9rem}
+.zam-endpoint .zam-ep-keymeta .text-xs{font-size:11.5px!important}
+.zam-endpoint .zam-ep-keycode{margin-top:1.65rem;border-radius:10px;padding:.7rem .8rem;font-size:12px!important}
+.zam-endpoint .zam-ep-keyactions{gap:.45rem;margin-top:.55rem}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]){height:42px;min-height:42px;border-radius:10px!important}
+.zam-endpoint .zam-ep-keyactions>button[role="switch"]{top:1rem!important;right:1.15rem!important;transform:scale(1.32);margin:0}
+@media(max-width:420px){.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{min-height:178px;padding:.8rem!important}.zam-mock-sub{font-size:11.5px}}
+@media(min-width:900px){.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{min-height:184px}}
+
+/* Endpoint page title icon (theme-aware) */
+.zam-endpoint .zam-ep-page-title{display:flex;align-items:center;gap:.55rem}
+.zam-endpoint .zam-ep-page-icon{flex:none;width:34px;height:34px;display:inline-flex!important;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-2);color:var(--color-text-main);font-size:21px;line-height:1;overflow:hidden}
+.dark .zam-endpoint .zam-ep-page-icon{background:#171717;border-color:#2a2a2a;color:#fafafa}
+html:not(.dark) .zam-endpoint .zam-ep-page-icon{background:#fff;border-color:#e5e5e5;color:#171717;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+/* xrouter theme language, scoped to Endpoint page */
+.zam-endpoint{--color-primary:#E56A4A;--color-surface:#ffffff;--color-surface-2:#f4f4f5;--color-surface-3:#e7e7e9;--color-border:#e5e7eb;--color-border-subtle:#f1f1f3;--color-text-main:#0a0a0a;--color-text-muted:#6B7280}
+.dark .zam-endpoint{--color-primary:#E56A4A;--color-surface:#171718;--color-surface-2:#1e1e1f;--color-surface-3:#282829;--color-border:#2a2a2c;--color-border-subtle:#202021;--color-text-main:#ededed;--color-text-muted:#9ca3af}
+.zam-endpoint .zam-ep-page-title{color:var(--color-text-main)}
+.zam-endpoint .zam-ep-page-icon{background:rgba(229,106,74,.12)!important;border-color:rgba(229,106,74,.35)!important;color:#E56A4A!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.zam-endpoint .zam-ep-row,.zam-endpoint .zam-ep-key,.zam-endpoint .zam-ep-require{border:1px solid var(--color-border-subtle)!important;border-radius:12px!important;background:var(--color-surface)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.25)}
+html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-key,html:not(.dark) .zam-endpoint .zam-ep-require{box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.12)}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{border:1px solid var(--color-border-subtle)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.25)}
+.zam-endpoint .zam-ep-title{text-transform:none;letter-spacing:0}
+.zam-endpoint .zam-ep-keys-head h2,.zam-endpoint .zam-ep-keys-head h3{font-size:15px!important;font-weight:600;letter-spacing:.02em;color:var(--color-text-main)}
+.zam-endpoint .zam-ep-keycode{background:var(--color-surface-2)!important;border:1px solid var(--color-border-subtle);border-radius:8px!important;font-size:11.5px}
+.zam-endpoint .zam-ep-keyactions button{border:1px solid var(--color-border)!important;border-radius:8px!important;background:var(--color-surface)!important;color:var(--color-text-muted);transition:border-color .15s,color .15s,background .15s}
+.zam-endpoint .zam-ep-keyactions button:hover{border-color:#E56A4A!important;color:#E56A4A}
+.zam-endpoint .zam-ep-keymeta{color:var(--color-text-muted);font-size:11.5px}
+.zam-endpoint .zam-ep-label{letter-spacing:.08em}
+
+/* === Endpoint: desain xrouter, tema hitam-putih Vercel (2026-12-21) === */
+.zam-endpoint{--color-primary:#171717;--color-surface:#ffffff;--color-surface-2:#fafafa;--color-surface-3:#eaeaea;--color-border:#eaeaea;--color-border-subtle:#eaeaea;--color-text-main:#171717;--color-text-muted:#666666}
+.dark .zam-endpoint{--color-primary:#ededed;--color-surface:#111111;--color-surface-2:#1a1a1a;--color-surface-3:#262626;--color-border:#262626;--color-border-subtle:#262626;--color-text-main:#ededed;--color-text-muted:#a1a1a1}
+.zam-endpoint .zam-ep-page-icon{background:#ffffff!important;border:1px solid #eaeaea!important;color:#171717!important;box-shadow:none!important}
+.dark .zam-endpoint .zam-ep-page-icon{background:#111111!important;border-color:#262626!important;color:#ffffff!important}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{background:var(--color-surface)!important;border:1px solid var(--color-border)!important;box-shadow:none!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label-icon,.zam-endpoint .zam-ep-ts .zam-ep-label-icon{background:var(--color-surface-3)!important;color:var(--color-text-main)!important}
+.zam-endpoint .zam-ep-row,.zam-endpoint .zam-ep-key,.zam-endpoint .zam-ep-require{background:var(--color-surface)!important;border:1px solid var(--color-border)!important;box-shadow:none!important}
+.zam-endpoint .zam-ep-keyactions button:hover{border-color:var(--color-text-main)!important;color:var(--color-text-main)!important}
+.zam-endpoint button[role="switch"][aria-checked="true"]{background-color:#171717!important;border-color:#171717!important}
+.zam-endpoint button[role="switch"][aria-checked="true"]>span{background-color:#ffffff!important}
+.dark .zam-endpoint button[role="switch"][aria-checked="true"]{background-color:#ffffff!important;border-color:#ffffff!important}
+.dark .zam-endpoint button[role="switch"][aria-checked="true"]>span{background-color:#000000!important}
+.zam-endpoint button[role="switch"][aria-checked="false"]{background-color:#eaeaea!important;border-color:#eaeaea!important}
+.zam-endpoint button[role="switch"][aria-checked="false"]>span{background-color:#666666!important}
+.dark .zam-endpoint button[role="switch"][aria-checked="false"]{background-color:#262626!important;border-color:#262626!important}
+.dark .zam-endpoint button[role="switch"][aria-checked="false"]>span{background-color:#a1a1a1!important}
+.zam-endpoint .zam-ep-on .zam-mock-status{color:var(--color-text-main)!important}
+.zam-endpoint .zam-ep-warn{background:var(--color-surface-2)!important;border:1px solid var(--color-border)!important;color:var(--color-text-main)!important}
+.zam-endpoint .zam-ep-warn a,.zam-endpoint .zam-ep-warn button{color:var(--color-text-main)!important;border-color:var(--color-border)!important}
+
+/* === Endpoint API key: desain xrouter, tema BW Vercel (2026-12-21) === */
+.zam-endpoint .zam-ep-key{position:relative;display:flex!important;flex-direction:column;padding:.85rem .9rem .8rem 1rem!important;border-radius:12px!important;overflow:hidden}
+.zam-endpoint .zam-ep-key::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--color-text-main);opacity:.9}
+.zam-endpoint .zam-ep-key.opacity-60::before{opacity:.25}
+.zam-endpoint .zam-ep-key>div:first-child{order:1;min-width:0}
+.zam-endpoint .zam-ep-keyname{font-size:14px!important;font-weight:600;padding-right:0!important;letter-spacing:-.01em}
+.zam-endpoint .zam-ep-keyname::before{content:"";display:inline-block;width:7px;height:7px;border-radius:999px;background:#22c55e;margin-right:.45rem;vertical-align:2px}
+.zam-endpoint .zam-ep-key.opacity-60 .zam-ep-keyname::before{background:var(--color-text-muted)}
+.zam-endpoint .zam-ep-keycode{display:block;width:100%;margin-top:.55rem!important;padding:.55rem .7rem!important;border:1px solid var(--color-border)!important;border-radius:8px!important;background:var(--color-surface-2)!important;font-size:11.5px!important;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zam-endpoint .zam-ep-keymeta{position:static!important;order:2;display:flex!important;flex-wrap:wrap;align-items:center;gap:.35rem!important;margin-top:.55rem!important;padding:0!important;border:0!important}
+.zam-endpoint .zam-ep-keymeta>*{display:inline-flex;align-items:center;gap:.25rem;padding:.18rem .5rem;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-2);font-size:10.5px!important;line-height:1.5;color:var(--color-text-muted)!important}
+.zam-endpoint .zam-ep-keymeta .text-xs{font-size:10.5px!important}
+.zam-endpoint .zam-ep-keyactions{order:3;display:grid!important;grid-template-columns:1fr 1fr 1fr auto 1fr;gap:.4rem;align-items:center;width:100%;margin-top:.6rem!important}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]){width:100%!important;height:38px;min-height:38px;border:1px solid var(--color-border)!important;border-radius:8px!important;background:var(--color-surface)!important;color:var(--color-text-muted)!important;opacity:1!important;display:flex;align-items:center;justify-content:center}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]):hover{border-color:var(--color-text-main)!important;color:var(--color-text-main)!important}
+.zam-endpoint .zam-ep-keyactions>button[aria-label^="Delete"]{color:#ef4444!important}
+.zam-endpoint .zam-ep-keyactions>button[aria-label^="Delete"]:hover{border-color:#ef4444!important;background:rgba(239,68,68,.08)!important;color:#ef4444!important}
+.zam-endpoint .zam-ep-keyactions>button[role="switch"]{position:static!important;justify-self:center;transform:scale(1.3)!important;margin:0 .55rem!important}
+.zam-endpoint .zam-ep-keyactions .material-symbols-outlined{font-size:17px!important}
+@media(min-width:900px){.zam-endpoint .zam-ep-keyactions{grid-template-columns:repeat(3,56px) auto 56px;justify-content:end}}
+
+/* === Endpoint API key: kotak ramping, ikon kecil (2026-12-21) === */
+.zam-endpoint .zam-ep-keylist{gap:.55rem!important}
+.zam-endpoint .zam-ep-key{padding:.7rem .75rem .65rem .85rem!important;border-radius:10px!important}
+.zam-endpoint .zam-ep-keyname{font-size:13.5px!important}
+.zam-endpoint .zam-ep-keycode{margin-top:.45rem!important;padding:.38rem .6rem!important;border-radius:7px!important;font-size:11px!important;line-height:1.4}
+.zam-endpoint .zam-ep-keymeta{gap:.3rem!important;margin-top:.4rem!important}
+.zam-endpoint .zam-ep-keymeta>*{padding:.08rem .42rem!important;border-radius:5px!important;font-size:10px!important;line-height:1.45}
+.zam-endpoint .zam-ep-keymeta .text-xs{font-size:10px!important}
+.zam-endpoint .zam-ep-keyactions{gap:.35rem!important;margin-top:.5rem!important}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]){height:34px!important;min-height:34px!important;border-radius:7px!important;padding:0!important}
+.zam-endpoint .zam-ep-keyactions .material-symbols-outlined{font-size:16px!important;line-height:1;overflow:hidden;flex:none}
+.zam-endpoint .zam-ep-keyactions>button[role="switch"]{transform:scale(1.15)!important;margin:0 .4rem!important}
+@media(min-width:900px){.zam-endpoint .zam-ep-keyactions{grid-template-columns:repeat(3,48px) auto 48px}}
+
+/* === Endpoint API key: jarak rapi, tidak saling menyentuh (2026-12-21) === */
+.zam-endpoint .zam-ep-keylist{gap:.75rem!important}
+.zam-endpoint .zam-ep-key{padding:.9rem .95rem .85rem 1.05rem!important}
+.zam-endpoint .zam-ep-keycode{margin-top:.65rem!important;padding:.5rem .7rem!important}
+.zam-endpoint .zam-ep-keymeta{gap:.5rem!important;margin-top:.6rem!important;align-items:center!important}
+.zam-endpoint .zam-ep-keymeta>*{box-sizing:border-box!important;height:24px!important;min-height:24px!important;padding:0 .6rem!important;display:inline-flex!important;align-items:center!important;line-height:1!important;white-space:nowrap}
+.zam-endpoint .zam-ep-keymeta .text-xs{line-height:1!important}
+.zam-endpoint .zam-ep-keyactions{grid-template-columns:1fr 1fr 1fr 52px 1fr!important;gap:.55rem!important;margin-top:.7rem!important;align-items:center!important}
+.zam-endpoint .zam-ep-keyactions>button:not([role="switch"]){height:38px!important;min-height:38px!important;box-sizing:border-box!important}
+.zam-endpoint .zam-ep-keyactions>button[role="switch"]{justify-self:center!important;align-self:center!important;margin:0!important;transform:scale(1.25)!important}
+@media(min-width:900px){.zam-endpoint .zam-ep-keyactions{grid-template-columns:repeat(3,52px) 52px 52px!important;justify-content:end!important}}
+
+/* === Endpoint security text: terbaca utuh di kartu sempit (2026-12-21) === */
+.zam-endpoint .zam-ep-rows{align-items:stretch!important}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{height:100%!important;box-sizing:border-box!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{margin-bottom:.6rem!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:46px!important;margin-top:auto!important;align-items:flex-start!important;gap:.45rem!important;padding:.58rem .62rem!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word;word-break:normal;line-height:1.38!important;font-size:11.5px!important;text-align:left!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state .material-symbols-outlined,.zam-endpoint .zam-ep-ts .zam-ep-state .material-symbols-outlined{flex:none!important;margin-top:1px;font-size:15px!important;line-height:1!important}
+.zam-endpoint .zam-ep-state.border-red-300{background:rgba(239,68,68,.07)!important;border-color:rgba(239,68,68,.42)!important;color:#dc2626!important}
+.dark .zam-endpoint .zam-ep-state.border-red-300{background:rgba(239,68,68,.09)!important;border-color:rgba(248,113,113,.42)!important;color:#f87171!important}
+@media(max-width:420px){.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{font-size:11px!important;padding:.55rem .58rem!important}}
+
+
+/* === Endpoint Tunnel/Tailscale: benar-benar sejajar (2026-12-21) ===
+   Kedua kartu memakai struktur baris tetap yang sama:
+   tile ikon -> judul -> subjudul (ruang 2 baris) -> status -> security.
+   Subjudul Tunnel 1 baris dan Tailscale 2 baris kini menempati ruang
+   yang sama, status dan kotak security mulai di garis yang sama. */
+.zam-endpoint .zam-ep-rows{align-items:stretch!important}
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:100%!important;box-sizing:border-box!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label,.zam-endpoint .zam-ep-ts .zam-ep-label{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;flex:1 1 auto!important;width:100%!important;height:auto!important;margin:0 0 .65rem!important;gap:0!important;line-height:1.25!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-label-icon,.zam-endpoint .zam-ep-ts .zam-ep-label-icon{flex:none!important;width:45px!important;height:45px!important;margin:0 0 .6rem!important}
+.zam-endpoint .zam-mock-lock{top:.8rem!important;right:.8rem!important}
+.zam-endpoint .zam-mock-sub{display:block!important;width:100%!important;min-height:2.9em!important;margin-top:.3rem!important;line-height:1.45!important}
+.zam-endpoint .zam-mock-status{display:block!important;width:100%!important;margin-top:auto!important;padding-top:.55rem!important;line-height:1.35!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{display:flex!important;align-items:center!important;flex:none!important;width:100%!important;min-height:56px!important;height:56px!important;margin-top:auto!important;box-sizing:border-box!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state .material-symbols-outlined,.zam-endpoint .zam-ep-ts .zam-ep-state .material-symbols-outlined{align-self:center!important;margin-top:0!important}
+@media (max-width:480px){
+.zam-endpoint .zam-ep-tunnel,.zam-endpoint .zam-ep-ts{padding:.8rem!important}
+.zam-endpoint .zam-mock-sub{min-height:2.9em!important}
+.zam-endpoint .zam-ep-tunnel .zam-ep-state,.zam-endpoint .zam-ep-ts .zam-ep-state{min-height:56px!important;height:56px!important}
+}
+
+/* === Agent Skills: desain xrouter, tema BW Vercel (2026-12-21) === */
+.zam-skills{--color-primary:#171717;--color-surface:#ffffff;--color-surface-2:#fafafa;--color-surface-3:#eaeaea;--color-border:#eaeaea;--color-border-subtle:#eaeaea;--color-text-main:#171717;--color-text-muted:#666666;display:flex;flex-direction:column;gap:.85rem}
+.dark .zam-skills{--color-primary:#ededed;--color-surface:#111111;--color-surface-2:#1a1a1a;--color-surface-3:#262626;--color-border:#262626;--color-border-subtle:#262626;--color-text-main:#ededed;--color-text-muted:#a1a1a1}
+.zam-skills>*{margin-top:0!important;margin-bottom:0!important}
+.zam-sk-titlewrap{display:flex;align-items:center;gap:.6rem;padding:.1rem .15rem 0}
+.zam-sk-title-icon{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface-2);color:var(--color-text-main)!important;font-size:19px;line-height:1;overflow:hidden}
+.zam-sk-titletext{min-width:0}
+.zam-sk-title{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--color-text-main);margin:0}
+.zam-sk-subtitle{font-size:12px;line-height:1.45;color:var(--color-text-muted);margin:.15rem 0 0}
+/* paste + github cards (Zp children of root: 2nd and 4th) */
+.zam-skills>.zam-sk-pastecard,.zam-skills>.zam-sk-githubcard,.zam-skills>*:nth-child(2),.zam-skills>*:nth-child(4){border:1px solid var(--color-border)!important;border-radius:12px!important;background:var(--color-surface)!important;box-shadow:none!important;padding:.85rem .95rem!important}
+.zam-sk-paste-label{font-size:11px!important;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-muted)!important;margin-bottom:.55rem!important}
+.zam-sk-paste-row{display:flex;align-items:stretch;gap:.55rem}
+.zam-sk-paste-code{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-2)!important;color:var(--color-text-main)!important;font-size:11.5px!important;line-height:1.5;padding:.5rem .65rem!important;overflow-wrap:anywhere}
+.zam-sk-copy{flex:none;align-self:center;height:34px;padding:0 .8rem!important;border:1px solid var(--color-border)!important;border-radius:8px!important;background:var(--color-surface-2)!important;color:var(--color-text-main)!important;font-size:11px!important;font-weight:600;gap:.35rem!important}
+.zam-sk-copy:hover{border-color:var(--color-text-muted)!important;background:var(--color-surface-3)!important}
+.zam-sk-copy .material-symbols-outlined{font-size:15px!important;line-height:1;overflow:hidden;flex:none}
+/* skill list */
+.zam-sk-list{display:flex;flex-direction:column;gap:.55rem}
+.zam-sk-list>*{margin-top:0!important;margin-bottom:0!important}
+.zam-sk-card{position:relative;align-items:flex-start!important;gap:.75rem!important;padding:.8rem .9rem .8rem 1rem!important;border:1px solid var(--color-border)!important;border-radius:12px!important;background:var(--color-surface)!important;box-shadow:none!important}
+.zam-sk-card:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:999px;background:var(--color-border)}
+.zam-sk-entry:before{background:var(--color-text-main)}
+.zam-sk-card:hover{background:var(--color-surface-2)!important}
+.zam-sk-icon{flex:none;width:36px!important;height:36px!important;border:1px solid var(--color-border);border-radius:9px!important;background:var(--color-surface-2)!important;color:var(--color-text-main)!important;overflow:hidden}
+.zam-sk-entry .zam-sk-icon{background:var(--color-text-main)!important;color:var(--color-surface)!important;border-color:var(--color-text-main)}
+.zam-sk-icon .material-symbols-outlined{font-size:18px!important;line-height:1;overflow:hidden}
+.zam-sk-body{min-width:0;flex:1}
+.zam-sk-head{display:flex;align-items:center;gap:.45rem!important;flex-wrap:wrap;min-height:24px}
+.zam-sk-name{font-size:13.5px!important;line-height:1.3;font-weight:650;letter-spacing:-.01em;color:var(--color-text-main)!important;margin:0}
+.zam-sk-head>*:not(.zam-sk-name){box-sizing:border-box;height:22px!important;min-height:22px;padding:0 .55rem!important;display:inline-flex!important;align-items:center!important;border:1px solid var(--color-border)!important;border-radius:999px!important;background:var(--color-surface-2)!important;color:var(--color-text-muted)!important;font-size:10px!important;font-weight:600;letter-spacing:.05em;line-height:1!important;white-space:nowrap}
+.zam-sk-entry .zam-sk-head>*:nth-child(2){background:var(--color-text-main)!important;color:var(--color-surface)!important;border-color:var(--color-text-main)!important}
+.zam-sk-head code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px!important;letter-spacing:0;text-transform:none}
+.zam-sk-desc{font-size:12px!important;line-height:1.5;color:var(--color-text-muted)!important;margin-top:.3rem!important}
+.zam-sk-link{display:inline-flex!important;align-items:center;gap:.3rem!important;max-width:100%;margin-top:.45rem!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px!important;line-height:1.45;color:var(--color-text-muted)!important;overflow-wrap:anywhere;word-break:break-all}
+.zam-sk-link:hover{color:var(--color-text-main)!important;text-decoration:underline}
+.zam-sk-link .material-symbols-outlined{flex:none;font-size:13px!important;line-height:1;overflow:hidden}
+.zam-sk-card>.zam-sk-copy{margin-top:2px}
+/* github */
+.zam-sk-github{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.zam-sk-github-title{font-size:13.5px!important;font-weight:650;color:var(--color-text-main)!important;margin:0}
+.zam-sk-github-desc{font-size:12px!important;line-height:1.5;color:var(--color-text-muted)!important;margin-top:.2rem!important}
+.zam-sk-github-link{flex:none;display:inline-flex!important;align-items:center;gap:.4rem!important;height:34px;padding:0 .85rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface-2);color:var(--color-text-main)!important;font-size:12px!important;font-weight:600;text-decoration:none!important}
+.zam-sk-github-link:hover{border-color:var(--color-text-muted);background:var(--color-surface-3)}
+.zam-sk-github-link .material-symbols-outlined{font-size:15px!important;line-height:1;overflow:hidden}
+@media(max-width:480px){
+.zam-skills{gap:.75rem}
+.zam-sk-title{font-size:19px}
+.zam-sk-card{padding:.75rem .8rem .75rem .9rem!important;gap:.65rem!important}
+.zam-sk-icon{width:34px!important;height:34px!important}
+.zam-sk-paste-row{flex-direction:column}
+.zam-sk-paste-row .zam-sk-copy{align-self:flex-end}
+.zam-sk-card>.zam-sk-copy{padding:0 .6rem!important}
+}
+@media(min-width:900px){
+.zam-sk-card{padding:.85rem 1rem .85rem 1.1rem!important}
+}
+.zam-sk-link{white-space:nowrap!important;overflow:hidden}
+.zam-sk-link-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zam-sk-name{white-space:nowrap}
+@media(max-width:480px){
+.zam-sk-card>.zam-sk-copy{width:34px;height:34px;padding:0!important;justify-content:center}
+.zam-sk-card>.zam-sk-copy .zam-sk-copy-label{display:none}
+.zam-sk-paste-code{font-size:11px!important;word-break:break-all}
+}
+.zam-sk-github{flex-wrap:nowrap!important}
+.zam-sk-github>div{min-width:0;flex:1}
+@media(max-width:480px){
+.zam-sk-paste-row{flex-direction:row}
+.zam-sk-paste-row .zam-sk-copy{width:34px;height:34px;padding:0!important;justify-content:center;align-self:flex-start}
+.zam-sk-paste-row .zam-sk-copy-label{display:none}
+}
+
+/* agent skills copy-button fix 20261221 */
+.zam-sk-copy{white-space:nowrap!important}
+.zam-sk-copy-label{white-space:nowrap;line-height:1}
+.zam-sk-card{gap:.8rem!important}
+.zam-sk-head{gap:.45rem!important}
+.zam-sk-link{max-width:100%}
+@media(max-width:640px){
+.zam-sk-card{padding:.8rem .85rem .8rem .95rem!important;gap:.7rem!important}
+.zam-sk-card>.zam-sk-copy,.zam-sk-paste-row .zam-sk-copy{width:36px!important;height:36px!important;min-width:36px;padding:0!important;justify-content:center!important;align-self:flex-start;margin-top:1px}
+.zam-sk-card>.zam-sk-copy .zam-sk-copy-label,.zam-sk-paste-row .zam-sk-copy-label{display:none!important}
+.zam-sk-paste-row{flex-direction:row!important;gap:.65rem!important;align-items:flex-start}
+.zam-sk-paste-code{flex:1;min-width:0}
+.zam-sk-list{gap:.65rem}
+.zam-sk-head>*:not(.zam-sk-name){white-space:nowrap}
+}
