@@ -308,9 +308,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         "opendesign-go",
         // ZamRouter custom device-code providers (freepi/adcode were also
         // missing here, so their Connect modal hit the same error).
+        // Freecode is NOT here: it uses browser OAuth (authorization-code
+        // + PKCE loopback) because device-code grants get a CLI session
+        // that inference rejects with desktop_client_required.
         "freepi",
         "adcode",
-        "freecode",
       ];
       if (deviceCodeProviders.includes(provider)) {
         setIsDeviceCode(true);
@@ -385,6 +387,12 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         redirectUri = "http://127.0.0.1:1456/auth/callback";
       } else if (provider === "xai") {
         redirectUri = "http://127.0.0.1:56121/callback";
+      } else if (provider === "freecode") {
+        // Desktop sign-in requires a 127.0.0.1 loopback redirect. Local
+        // dashboard: same port, popup auto-completes. Remote dashboard:
+        // default ZamRouter port; the callback page will not load in the
+        // user's browser, they paste the full URL back into this modal.
+        redirectUri = `http://127.0.0.1:${isLocalhost ? appPort : "20128"}/callback`;
       } else {
         redirectUri = `http://localhost:${appPort}/callback`;
       }
@@ -863,7 +871,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const modalTitle = reconnectConnectionId
     ? `Reconnect ${providerInfo.name}`
     : isXaiProvider ? "Connect Grok Build OAuth" : `Connect ${providerInfo.name}`;
-  const manualPlaceholder = isXaiProvider
+  const manualPlaceholder = provider === "freecode"
+    ? "http://127.0.0.1:20128/callback?code=...&state=..."
+    : isXaiProvider
     ? "http://127.0.0.1:56121/callback?code=... or copied code"
     : isKimchiProvider
       ? `${placeholderUrl.replace("code=...", "token=...")} or copied token`
@@ -987,7 +997,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
                   Step 2: Paste the {provider === "xai" ? "callback URL or copied code" : isKimchiProvider ? "callback URL or copied token" : "callback URL"} here
                 </p>
                 <p className="text-xs text-text-muted mb-2">
-                  {provider === "xai"
+                  {provider === "freecode"
+                    ? "After signing in, your browser goes to a 127.0.0.1 address that may not load — that is expected. Copy the full URL from the address bar and paste it here."
+                    : provider === "xai"
                     ? "If xAI shows a code instead of redirecting, paste that code here."
                     : isKimchiProvider
                       ? "After authorization, copy the full callback URL or token from your browser."

@@ -1,6 +1,7 @@
 // ZamRouter custom provider: freecode.sh (sponsor-funded free models).
 // Internal API reverse-engineered from freecode Desktop 0.1.0-rc.2043:
-// device-code OAuth (client freecode-cli, DPoP-bound) + Anthropic-format
+// browser OAuth authorization-code+PKCE (client freecode-cli, DPoP-bound)
+// + Anthropic-format
 // inference at api.freecode.sh. No public API; may break if upstream changes.
 export default {
   "id": "freecode",
@@ -14,8 +15,8 @@ export default {
     "textIcon": "FC",
     "website": "https://freecode.sh",
     "notice": {
-      "text": "Free sponsor-funded models from freecode.sh. Sign in with your freecode account (device code) to use your daily allowance.",
-      "apiKeyUrl": "https://freecode.sh/activate"
+      "text": "Free sponsor-funded models from freecode.sh. Sign in with your freecode account in the browser to use your daily allowance. On a remote dashboard, paste the 127.0.0.1 callback URL back into the connect dialog.",
+      "apiKeyUrl": "https://freecode.sh"
     }
   },
   "category": "oauth",

@@ -1,9 +1,12 @@
 // freecode.sh auth + API client (internal API, reverse-engineered from
 // freecode Desktop 0.1.0-rc.2043; no public API exists).
 //
-// Auth: OAuth2 device-code grant, client_id "freecode-cli" (Desktop itself
-// uses this id), scope "openid profile email offline_access
-// freecode:inference", resource https://api.freecode.sh. Token calls and
+// Auth: OAuth2 authorization-code + PKCE (Desktop's main browser sign-in;
+// the device-code grant produces a CLI-type session that inference rejects
+// with 403 desktop_client_required even after reconnecting with identity
+// headers), client_id "freecode-cli", scope "openid profile email
+// offline_access freecode:inference", resource https://api.freecode.sh,
+// loopback redirect http://127.0.0.1:<port>/callback. Token calls and
 // API calls are DPoP-bound (RFC 9449, ES256): Authorization: DPoP
 // <accessToken> + `dpop` proof JWT with ath = SHA256(accessToken). The
 // private JWK lives in the connection's providerSpecificData.dpopJwk (same
@@ -52,12 +55,18 @@ function clientPlatform() {
 }
 
 export function freecodeIdentityHeaders() {
-  return {
+  const headers = {
     "User-Agent": `FreeCode/${FREECODE_CLIENT_VERSION}`,
     "x-freecode-version": FREECODE_CLIENT_VERSION,
     "x-freecode-platform": clientPlatform(),
+    "x-freecode-architecture": process.arch,
     "x-freecode-device-label": "Freecode desktop",
   };
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) headers["x-freecode-timezone"] = tz;
+  } catch { /* optional */ }
+  return headers;
 }
 
 // --- Desktop installation id (x-freecode-installation) --------------------
@@ -284,6 +293,55 @@ async function postToken(form, key) {
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
+}
+
+export const FREECODE_AUTHORIZE_URL = `${FREECODE_AUTH_BASE}/api/auth/oauth2/authorize`;
+
+/**
+ * Browser authorization URL, byte-for-byte the params Desktop builds
+ * (local/runtime.mjs): loopback redirect, S256 PKCE, inference scope,
+ * resource = API origin.
+ */
+export function buildFreecodeAuthorizeUrl(redirectUri, state, codeChallenge) {
+  const url = new URL(FREECODE_AUTHORIZE_URL);
+  url.search = new URLSearchParams({
+    client_id: FREECODE_CLIENT_ID,
+    response_type: "code",
+    redirect_uri: redirectUri,
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+    scope: FREECODE_SCOPE,
+    resource: FREECODE_API_BASE,
+  }).toString();
+  return url.toString();
+}
+
+/**
+ * Exchange an authorization code with a fresh DPoP key (Desktop mints the
+ * key when building the authorize URL; the server only sees it here).
+ * Registers the machine via get-session like Desktop does after sign-in.
+ * Returns token payload plus _dpopJwk for mapTokens to persist.
+ */
+export async function exchangeFreecodeCode({ code, codeVerifier, redirectUri }) {
+  const key = await generateDpopKey();
+  const { ok, status, data } = await postToken({
+    grant_type: "authorization_code",
+    client_id: FREECODE_CLIENT_ID,
+    code,
+    code_verifier: codeVerifier,
+    redirect_uri: redirectUri,
+  }, key);
+  if (!ok || !data.access_token) {
+    throw new Error(
+      `Freecode token exchange failed (${status} ${data.error_description || data.error || ""})`.trim(),
+    );
+  }
+  await ensureFreecodeDesktopSession({
+    accessToken: data.access_token,
+    providerSpecificData: { dpopJwk: key },
+  });
+  return { ...data, _dpopJwk: key };
 }
 
 /** Start device-code flow. Returns dashboard-shaped device code payload. */
