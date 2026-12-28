@@ -422,7 +422,8 @@ export async function ensureFreecodeDesktopSession(credentials, log) {
   if (registeredSessions.has(cacheKey)) return registeredSessions.get(cacheKey);
   const promise = (async () => {
     try {
-      const url = `${FREECODE_AUTH_BASE}/api/auth/get-session`;
+      // Desktop calls get-session on the API origin, not the auth origin.
+      const url = `${FREECODE_API_BASE}/api/auth/get-session`;
       const res = await fetch(url, {
         headers: { Accept: "application/json", ...(await freecodeApiHeaders(credentials, "GET", url)) },
         signal: AbortSignal.timeout(TIMEOUT_MS),
