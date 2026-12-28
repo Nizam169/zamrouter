@@ -772,23 +772,35 @@ export default function APIPageClient({ machineId }) {
   };
 
   const [chartData, setChartData] = useState([]);
-  const [uptimeSec, setUptimeSec] = useState(null);
+  // Live uptime: anchor the server-reported uptime to the moment it was
+  // received, then tick locally every second; resync from /api/health
+  // periodically so clock drift / server restarts are picked up.
+  const [uptimeAnchor, setUptimeAnchor] = useState(null); // { sec, at }
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [testState, setTestState] = useState({ status: "idle", ms: null });
+
+  const syncUptime = useCallback(async () => {
+    const res = await fetch("/api/health", { cache: "no-store" });
+    if (!res.ok) throw new Error("health check failed");
+    const data = await res.json().catch(() => ({}));
+    if (typeof data.uptimeSeconds === "number") {
+      setUptimeAnchor({ sec: data.uptimeSeconds, at: Date.now() });
+      setNowMs(Date.now());
+    }
+    return data;
+  }, []);
 
   const runLocalTest = useCallback(async () => {
     setTestState({ status: "testing", ms: null });
     const t0 = performance.now();
     try {
-      const res = await fetch("/api/health", { cache: "no-store" });
+      await syncUptime();
       const ms = Math.round(performance.now() - t0);
-      if (!res.ok) throw new Error("health check failed");
-      const data = await res.json().catch(() => ({}));
-      if (typeof data.uptimeSeconds === "number") setUptimeSec(data.uptimeSeconds);
       setTestState({ status: "ok", ms });
     } catch {
       setTestState({ status: "error", ms: null });
     }
-  }, []);
+  }, [syncUptime]);
 
   useEffect(() => {
     runLocalTest();
@@ -796,7 +808,19 @@ export default function APIPageClient({ machineId }) {
       .then((r) => (r.ok ? r.json() : []))
       .then((d) => { if (Array.isArray(d)) setChartData(d); })
       .catch(() => {});
-  }, [runLocalTest]);
+    const resync = setInterval(() => { syncUptime().catch(() => {}); }, 30000);
+    return () => clearInterval(resync);
+  }, [runLocalTest, syncUptime]);
+
+  useEffect(() => {
+    if (!uptimeAnchor) return undefined;
+    const tick = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [uptimeAnchor]);
+
+  const uptimeSec = uptimeAnchor
+    ? uptimeAnchor.sec + Math.max(0, Math.floor((nowMs - uptimeAnchor.at) / 1000))
+    : null;
 
   const [baseUrl, setBaseUrl] = useState("/v1");
 
@@ -821,10 +845,13 @@ export default function APIPageClient({ machineId }) {
   const portLabel = (() => { try { return new URL(originUrl).port || "20128"; } catch { return "20128"; } })();
   const fmtUptime = (sec) => {
     if (sec == null) return "—";
-    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
-    if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h`;
-    if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
-    return `${m}m`;
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
+      m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+    const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+    if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h ${mm}m ${ss}s`;
+    if (h > 0) return `${h}h ${mm}m ${ss}s`;
+    if (m > 0) return `${m}m ${ss}s`;
+    return `${s}s`;
   };
   const requests24h = chartData.reduce((a, b) => a + (b.requests || 0), 0);
   const chartPoints = (() => {

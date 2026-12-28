@@ -1,3 +1,8 @@
+# v0.8.1 (2026-12-28)
+
+- Endpoint uptime is now live: the hero ring and Uptime stat tile tick every second (`38m 12s`, `1h 05m 09s`, `2d 03h 04m 05s`) instead of showing a static value from page load. The page anchors the server-reported uptime from `/api/health`, counts up locally, and resyncs every 30 seconds (server restarts and clock drift are picked up automatically).
+- Theme, providers, and backend otherwise unchanged from v0.8.0.
+
 # v0.8.0 (2026-12-28)
 
 - Fixed the Console Log page crashing ("This page couldn't load") once any log line existed: the server sends `{ line, level }` entries but the page expected plain strings and called `.match` on objects. The page now renders entry objects (colored by level) and tolerates plain strings / malformed stream messages.
