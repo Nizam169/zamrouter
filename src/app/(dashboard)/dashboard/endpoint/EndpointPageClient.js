@@ -1034,24 +1034,24 @@ export default function APIPageClient({ machineId }) {
         </div>
       )}
 
-      {/* API Keys */}
-      <Card id="require-api-key" className="lg-pane zam-ep-card zam-ep2-keys">
-        <div className="zam-ep-keys-head flex items-center justify-between mb-4">
-          <h2 className="zam-ep-title text-lg font-semibold flex items-center gap-2">
-            <EpIcon name="key" className="zam-ep-title-icon" />
+      {/* API Keys — Concept B "Compact List" (v0.7.9) */}
+      <Card id="require-api-key" className="lg-pane zam-ep-card zam-ep2-keys zam-ep3-keys">
+        <div className="zam-ep-keys-head zam-ep3-head">
+          <h2 className="zam-ep-title zam-ep3-title">
             API Keys <span className="zam-ep2-count">{keys.length}</span>
           </h2>
           {keys.length > 0 && (
-            <Button className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
-              <EpIcon name="plus" size={18} /> Create Key
+            <Button className="zam-ep2-create zam-ep3-create" onClick={() => setShowAddModal(true)}>
+              <EpIcon name="plus" size={16} /> Create Key
             </Button>
           )}
         </div>
 
-        <div className="zam-ep-require flex items-center justify-between pb-4 mb-4 border-b border-border">
-          <div>
-            <p className="font-medium">Require API key</p>
-            <p className="text-sm text-text-muted">
+        <div className="zam-ep-require zam-ep3-require">
+          <span className="zam-ep3-req-icon"><EpIcon name="key" size={19} /></span>
+          <div className="zam-ep3-req-text">
+            <p className="zam-ep3-req-title">Require API key</p>
+            <p className="zam-ep3-req-sub">
               Requests without a valid key will be rejected
             </p>
           </div>
@@ -1059,77 +1059,95 @@ export default function APIPageClient({ machineId }) {
             checked={requireApiKey}
             onChange={() => handleRequireApiKey(!requireApiKey)}
           />
+          {requireApiKey && <span className="zam-ep3-dot" aria-hidden="true" />}
         </div>
 
         {isRemoteHost && !requireApiKey && (
-          <div className="mb-4 -mt-2">
+          <div className="zam-ep3-warn">
             <SecurityWarning message="Endpoint is exposed without an API key." />
           </div>
         )}
 
         {keys.length === 0 ? (
-          <div className="zam-ep-empty text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full zam-ep2-empty-icon mb-4">
-              <EpIcon name="key" size={32} />
+          <div className="zam-ep-empty zam-ep3-empty">
+            <div className="zam-ep2-empty-icon zam-ep3-empty-icon">
+              <EpIcon name="key" size={30} />
             </div>
-            <p className="text-text-main font-medium mb-1">No API keys yet</p>
-            <p className="text-sm text-text-muted mb-4">Create your first API key to get started</p>
-            <Button className="zam-ep2-create" onClick={() => setShowAddModal(true)}>
-              <EpIcon name="plus" size={18} /> Create Key
+            <p className="zam-ep3-empty-title">No API keys yet</p>
+            <p className="zam-ep3-empty-sub">Create your first API key to get started</p>
+            <Button className="zam-ep2-create zam-ep3-create" onClick={() => setShowAddModal(true)}>
+              <EpIcon name="plus" size={16} /> Create Key
             </Button>
           </div>
         ) : (
-          <div className="zam-ep-keylist flex flex-col">
+          <>
+          <div className="zam-ep-keylist zam-ep3-list">
             {keys.map((key) => (
               <div
                 key={key.id}
-                className={`zam-ep-key group grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-3.5 border-b border-black/[0.03] dark:border-white/[0.03] last:border-b-0 ${key.isActive === false ? "opacity-60" : ""}`}
+                className={`zam-ep-key zam-ep3-row group ${key.isActive === false ? "opacity-60 zam-ep3-paused-row" : ""}`}
               >
-                <div className="min-w-0">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <p className="zam-ep-keyname truncate text-sm font-medium">{key.name}</p>
-                    {key.isActive === false && (
-                      <span className="rounded-full zam-ep2-paused px-2 py-0.5 text-[10px] font-medium">Paused</span>
-                    )}
-                    <KeyLimitBadge status={key.limitStatus} />
-                  </div>
-                  <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
-                    <code className="zam-ep-keycode min-w-0 break-all font-mono text-xs text-text-muted">
-                      {visibleKeys.has(key.id) ? key.key : maskKey(key.key)}
-                    </code>
-                    <div className="flex shrink-0 items-center">
-                      <button
-                        type="button"
-                        aria-label={visibleKeys.has(key.id) ? "Hide key" : "Show key"}
-                        onClick={() => toggleKeyVisibility(key.id)}
-                        className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
-                        title={visibleKeys.has(key.id) ? "Hide key" : "Show key"}
-                      >
-                        <EpIcon name={visibleKeys.has(key.id) ? "eye-off" : "eye"} size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Copy API key"
-                        onClick={() => copy(key.key, key.id)}
-                        className="flex size-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5"
-                      >
-                        <EpIcon name={copied === key.id ? "check" : "copy"} size={16} />
-                      </button>
+                <div className="zam-ep3-main">
+                  <div className="zam-ep3-top">
+                    <span className="zam-ep3-keyicon"><EpIcon name="key" size={18} /></span>
+                    <div className="zam-ep3-namewrap">
+                      <p className="zam-ep-keyname zam-ep3-name">
+                        {key.isActive !== false && <span className="zam-ep3-dot" aria-hidden="true" />}
+                        <span className="zam-ep3-nametext">{key.name}</span>
+                        {key.isActive === false && (
+                          <span className="zam-ep2-paused zam-ep3-paused">Paused</span>
+                        )}
+                        <KeyLimitBadge status={key.limitStatus} />
+                      </p>
+                      <p className="zam-ep3-status">{key.isActive === false ? "Paused" : "Active"}</p>
                     </div>
                   </div>
+                  <div className="zam-ep3-code-row">
+                    <code className="zam-ep-keycode zam-ep3-code">
+                      {visibleKeys.has(key.id) ? key.key : maskKey(key.key)}
+                    </code>
+                    <button
+                      type="button"
+                      aria-label={visibleKeys.has(key.id) ? "Hide key" : "Show key"}
+                      onClick={() => toggleKeyVisibility(key.id)}
+                      className="zam-ep3-iconbtn"
+                      title={visibleKeys.has(key.id) ? "Hide key" : "Show key"}
+                    >
+                      <EpIcon name={visibleKeys.has(key.id) ? "eye-off" : "eye"} size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Copy API key"
+                      onClick={() => copy(key.key, key.id)}
+                      className="zam-ep3-iconbtn"
+                    >
+                      <EpIcon name={copied === key.id ? "check" : "copy"} size={16} />
+                    </button>
+                  </div>
                   {key.note && (
-                    <p className="mt-1.5 truncate text-xs text-text-muted" title={key.note}>{key.note}</p>
+                    <p className="zam-ep3-note" title={key.note}>{key.note}</p>
                   )}
+                  <div className="zam-ep-keymeta zam-ep3-chips">
+                    <span className="zam-ep3-chip">
+                      <EpIcon name="calendar" size={13} />
+                      Created {new Date(key.createdAt).toLocaleDateString()}
+                    </span>
+                    <span className="zam-ep3-chip zam-ep3-chip-btn">
+                      <EpIcon name="layers" size={13} />
+                      <KeyAccessSummary access={key.access} onEdit={() => handleEditKey(key)} />
+                    </span>
+                    <KeyLimitMeter status={key.limitStatus} />
+                  </div>
                 </div>
-                <div className="zam-ep-keyactions flex items-center gap-1.5">
+                <div className="zam-ep-keyactions zam-ep3-actions">
                   <button
                     type="button"
                     aria-label={`Edit API key ${key.name}`}
                     onClick={() => handleEditKey(key)}
                     title="Edit key"
-                    className="flex size-8 items-center justify-center rounded-full text-text-muted opacity-100 transition-all hover:bg-black/5 hover:text-primary sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:hover:bg-white/5"
+                    className="zam-ep3-actionbtn"
                   >
-                    <EpIcon name="edit" size={18} />
+                    <EpIcon name="edit" size={17} />
                   </button>
                   <Toggle
                     size="sm"
@@ -1154,21 +1172,22 @@ export default function APIPageClient({ machineId }) {
                     type="button"
                     aria-label={`Delete API key ${key.name}`}
                     onClick={() => handleDeleteKey(key.id)}
-                    className="flex size-8 items-center justify-center rounded-full zam-ep2-delete opacity-100 transition-all hover:bg-black/5 dark:hover:bg-white/5 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                    className="zam-ep2-delete zam-ep3-actionbtn"
                   >
-                    <EpIcon name="trash" size={18} />
+                    <EpIcon name="trash" size={17} />
                   </button>
-                </div>
-                <div className="zam-ep-keymeta col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                  <span className="text-xs text-text-muted">
-                    Created {new Date(key.createdAt).toLocaleDateString()}
-                  </span>
-                  <KeyAccessSummary access={key.access} onEdit={() => handleEditKey(key)} />
-                  <KeyLimitMeter status={key.limitStatus} />
                 </div>
               </div>
             ))}
           </div>
+          <button type="button" className="zam-ep3-add" onClick={() => setShowAddModal(true)}>
+            <EpIcon name="plus" size={16} /> Add new key
+          </button>
+          <p className="zam-ep3-footnote">
+            <EpIcon name="shield-lock" size={14} />
+            Keys are only shown partially for security.
+          </p>
+          </>
         )}
       </Card>
 

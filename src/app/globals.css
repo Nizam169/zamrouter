@@ -2247,3 +2247,59 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 }
 @media(prefers-reduced-motion:reduce){.zam-ep2 *{transition:none!important}}
 .zam-ep2-alert{background:var(--color-surface-2)!important;color:var(--color-text-main)!important;border:1px solid var(--color-border);border-radius:12px!important;padding:.7rem .85rem!important}
+
+/* v0.7.9 API Keys Concept B "Compact List" — strictly black & white,
+   green only for status dots. Scoped zam-ep3-* so legacy zam-ep-* layers
+   above cannot reshape these rows. */
+.zam-endpoint.zam-ep2 .zam-ep3-keys{padding:0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
+.zam-endpoint.zam-ep2 .zam-ep3-title{display:flex;align-items:center;gap:.5rem;font-size:18px!important;font-weight:700;color:var(--color-text-main);margin:0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-create{display:inline-flex!important;align-items:center;gap:.35rem;width:auto!important;height:auto!important;min-width:0!important;min-height:38px!important;padding:.5rem .95rem!important;border-radius:999px!important;font-size:13px!important}
+.zam-endpoint.zam-ep2 .zam-ep3-require{position:relative;display:flex!important;flex-direction:row!important;align-items:center!important;gap:.8rem;border:1px solid var(--color-border)!important;border-radius:16px!important;background:var(--color-surface)!important;padding:.85rem 1rem!important;margin-bottom:.8rem!important;box-shadow:none!important}
+.zam-endpoint.zam-ep2 .zam-ep3-req-icon,.zam-endpoint.zam-ep2 .zam-ep3-keyicon{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:11px;background:var(--color-surface-3);color:var(--color-text-main)}
+.zam-endpoint.zam-ep2 .zam-ep3-req-icon{width:40px;height:40px}
+.zam-endpoint.zam-ep2 .zam-ep3-req-text{flex:1;min-width:0}
+.zam-endpoint.zam-ep2 .zam-ep3-req-title{font-size:14.5px!important;font-weight:650;color:var(--color-text-main);margin:0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-req-sub{font-size:12px!important;line-height:1.45;color:var(--color-text-muted);margin:.15rem 0 0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-dot{display:inline-block;width:7px;height:7px;border-radius:999px;background:#22c55e;flex:none}
+.zam-endpoint.zam-ep2 .zam-ep3-require>.zam-ep3-dot{display:none}
+.zam-endpoint.zam-ep2 .zam-ep3-name::before{display:none!important;content:none!important}
+.zam-endpoint.zam-ep2 .zam-ep3-warn{margin:-.2rem 0 .8rem}
+.zam-endpoint.zam-ep2 .zam-ep3-list{display:flex;flex-direction:column;gap:.65rem!important}
+.zam-endpoint.zam-ep2 .zam-ep3-row{position:relative;display:flex!important;flex-direction:row!important;align-items:stretch;gap:.8rem;border:1px solid var(--color-border)!important;border-radius:16px!important;background:var(--color-surface)!important;padding:.85rem .9rem!important;overflow:hidden;box-shadow:none!important}
+.zam-endpoint.zam-ep2 .zam-ep3-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--color-text-main);opacity:.9}
+.zam-endpoint.zam-ep2 .zam-ep3-paused-row::before{opacity:.25}
+.zam-endpoint.zam-ep2 .zam-ep3-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.55rem}
+.zam-endpoint.zam-ep2 .zam-ep3-top{display:flex;align-items:center;gap:.7rem;min-width:0}
+.zam-endpoint.zam-ep2 .zam-ep3-keyicon{width:38px;height:38px}
+.zam-endpoint.zam-ep2 .zam-ep3-namewrap{min-width:0}
+.zam-endpoint.zam-ep2 .zam-ep3-name{display:flex;align-items:center;gap:.45rem;font-size:14.5px!important;font-weight:650;color:var(--color-text-main);margin:0!important;padding:0!important;min-width:0}
+.zam-endpoint.zam-ep2 .zam-ep3-nametext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zam-endpoint.zam-ep2 .zam-ep3-paused{padding:.1rem .5rem;font-size:10px;font-weight:600;flex:none}
+.zam-endpoint.zam-ep2 .zam-ep3-status{font-size:11.5px;color:var(--color-text-muted);margin:.1rem 0 0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-code-row{display:flex;align-items:center;gap:.35rem;min-width:0}
+.zam-endpoint.zam-ep2 .zam-ep3-code{display:block;flex:1;min-width:0;width:auto;margin:0!important;border:0!important;background:transparent!important;padding:0!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px!important;color:var(--color-text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zam-endpoint.zam-ep2 .zam-ep3-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:0!important;border-radius:8px;background:transparent!important;color:var(--color-text-muted);cursor:pointer}
+.zam-endpoint.zam-ep2 .zam-ep3-iconbtn:hover{background:var(--color-surface-3)!important;color:var(--color-text-main)}
+.zam-endpoint.zam-ep2 .zam-ep3-note{font-size:12px;color:var(--color-text-muted);margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zam-endpoint.zam-ep2 .zam-ep3-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;border:0!important;padding:0!important;margin:0!important;position:static!important}
+.zam-endpoint.zam-ep2 .zam-ep3-chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-2);color:var(--color-text-muted);padding:.28rem .55rem;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
+.zam-endpoint.zam-ep2 .zam-ep3-chip-btn button{font-size:11px!important;color:inherit!important;background:transparent;border:0;padding:0;cursor:pointer}
+.zam-endpoint.zam-ep2 .zam-ep3-chip-btn button:hover{color:var(--color-text-main)!important;text-decoration:underline}
+.zam-endpoint.zam-ep2 .zam-ep3-actions{display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:.5rem;width:auto!important;margin:0!important;padding-left:.8rem;border-left:1px solid var(--color-border-subtle)}
+.zam-endpoint.zam-ep2 .zam-ep3-actionbtn{display:inline-flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-height:34px!important;flex:none;border:1px solid var(--color-border)!important;border-radius:10px!important;background:var(--color-surface-2)!important;color:var(--color-text-muted);cursor:pointer;opacity:1!important}
+.zam-endpoint.zam-ep2 .zam-ep3-actionbtn:hover{border-color:var(--color-text-main)!important;color:var(--color-text-main)!important}
+.zam-endpoint.zam-ep2 .zam-ep3-actions>button[role="switch"]{position:static!important;transform:none!important;margin:0!important}
+.zam-endpoint.zam-ep2 .zam-ep3-add{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;margin-top:.65rem;padding:.85rem 1rem;border:1.5px dashed var(--color-border);border-radius:16px;background:transparent;color:var(--color-text-muted);font-size:13.5px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+.zam-endpoint.zam-ep2 .zam-ep3-add:hover{border-color:var(--color-text-main);color:var(--color-text-main)}
+.zam-endpoint.zam-ep2 .zam-ep3-footnote{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0!important;font-size:11.5px;color:var(--color-text-muted)}
+.zam-endpoint.zam-ep2 .zam-ep3-empty{text-align:center;padding:2.5rem 1rem}
+.zam-endpoint.zam-ep2 .zam-ep3-empty-icon{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:999px;margin-bottom:.9rem}
+.zam-endpoint.zam-ep2 .zam-ep3-empty-title{font-weight:650;color:var(--color-text-main);margin:0 0 .3rem!important}
+.zam-endpoint.zam-ep2 .zam-ep3-empty-sub{font-size:13px;color:var(--color-text-muted);margin:0 0 1rem!important}
+@media(max-width:560px){
+.zam-endpoint.zam-ep2 .zam-ep3-row{padding:.75rem!important;gap:.6rem}
+.zam-endpoint.zam-ep2 .zam-ep3-actions{padding-left:.6rem}
+.zam-endpoint.zam-ep2 .zam-ep3-code{font-size:11.5px!important}
+.zam-endpoint.zam-ep2 .zam-ep3-req-sub{font-size:11.5px!important}
+}

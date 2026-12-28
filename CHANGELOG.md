@@ -1,3 +1,8 @@
+# v0.7.9 (2026-12-28)
+
+- Redesigned the Endpoint page API Keys section as Concept B "Compact List" (black-and-white, dark + light): compact require-API-key card with key icon and status dot, dense key rows with key icon, name + Active/Paused status, masked key with show/copy inline SVG icons, created-date and model-access chips, and a right-hand edit / pause-toggle / delete action column, plus a dashed "Add new key" button and a security footnote. All API key functionality (create, edit name/note/access/limits, pause/resume with confirmation, delete, show/copy, require-key toggle, remote-exposure warning) is unchanged.
+- Theme, providers, and backend otherwise unchanged from v0.7.8.
+
 # v0.7.8 (2026-12-28)
 
 - Fixed River Pilot (`riverpilot`, alias `rp`) sign-in "This sign-in link isn't valid": River only accepts a `127.0.0.1` loopback redirect with the exact `/auth/callback` path (like the official app), but the Connect modal sent `http://localhost:<port>/callback`. Connect now uses `http://127.0.0.1:20128/auth/callback` on a remote dashboard (paste the full callback URL back into the modal, same as Freecode) and the dashboard port locally.
