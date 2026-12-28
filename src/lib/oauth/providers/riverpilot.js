@@ -1,4 +1,5 @@
 // River Pilot — authorization_code + PKCE (restored from deployed VPS app)
+import { riverPilotUserAgent, RIVER_PILOT_DEVICE_NAME } from "open-sse/services/riverPilotClient.js";
 const riverpilot = {
   config: {
     clientId: "river-pilot",
@@ -16,17 +17,21 @@ const riverpilot = {
       state,
       code_challenge: codeChallenge,
       code_challenge_method: "S256",
+      // Official app names the device on the authorize request too (pasted
+      // callback mode); without it the issued session is not bound to a
+      // device and inference rejects its token as invalid_token.
+      device_name: RIVER_PILOT_DEVICE_NAME,
     }).toString()}`,
   exchangeToken: async (config, code, redirectUri, codeVerifier) => {
     const res = await fetch(config.tokenUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": "river-pilot/261227-14b02315" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": await riverPilotUserAgent() },
       body: new URLSearchParams({
         grant_type: "authorization_code",
         client_id: config.clientId,
         // Stable device name: the official app sends its computer name on
         // every session-making/renewing request; refresh must match it.
-        device_name: "zamrouter",
+        device_name: RIVER_PILOT_DEVICE_NAME,
         code,
         redirect_uri: redirectUri,
         code_verifier: codeVerifier,
@@ -54,7 +59,7 @@ const riverpilot = {
       providerSpecificData: {
         authKind: "oauth",
         issuer: "https://services.river.ai/river-pilot",
-        deviceName: "zamrouter",
+        deviceName: RIVER_PILOT_DEVICE_NAME,
         email: claims?.email || null,
         subject: claims?.sub || null,
       },
