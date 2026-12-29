@@ -2297,6 +2297,10 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 .zam-endpoint.zam-ep2 .zam-ep3-chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-2);color:var(--color-text-muted);padding:.28rem .55rem;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
 .zam-endpoint.zam-ep2 .zam-ep3-chip-btn button{font-size:11px!important;color:inherit!important;background:transparent;border:0;padding:0;cursor:pointer}
 .zam-endpoint.zam-ep2 .zam-ep3-chip-btn button:hover{color:var(--color-text-main)!important;text-decoration:underline}
+/* Live Quota Usage block: must size to content (legacy .zam-ep-keymeta>* fixed
+   height clipped the Tokens/Models chips when it lived inside the chips row) */
+.zam-endpoint.zam-ep2 .zam-ep3-quota{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;box-sizing:border-box}
+.zam-endpoint.zam-ep2 .zam-ep3-quota>*{min-width:0;max-width:100%}
 .zam-endpoint.zam-ep2 .zam-ep3-actions{display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:.5rem;width:auto!important;margin:0!important;padding-left:.8rem;border-left:1px solid var(--color-border-subtle)}
 .zam-endpoint.zam-ep2 .zam-ep3-actionbtn{display:inline-flex;align-items:center;justify-content:center;width:34px!important;height:34px!important;min-height:34px!important;flex:none;border:1px solid var(--color-border)!important;border-radius:10px!important;background:var(--color-surface-2)!important;color:var(--color-text-muted);cursor:pointer;opacity:1!important}
 .zam-endpoint.zam-ep2 .zam-ep3-actionbtn:hover{border-color:var(--color-text-main)!important;color:var(--color-text-main)!important}

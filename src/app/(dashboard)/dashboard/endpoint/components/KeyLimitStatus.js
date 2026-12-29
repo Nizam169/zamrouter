@@ -83,7 +83,7 @@ export function LiveQuotaUsage({ apiKey }) {
     ? `∞ Unlimited (${formatLimitAmount("tokens", usedTokens, { unit: false })} used)`
     : status?.blocked ? "Token habis" : `${formatLimitAmount(limit.type, Math.max(0, limit.value - used), { unit: false })} sisa`;
   return (
-    <div className="w-full flex flex-col gap-1.5 pt-1">
+    <div className="zam-ep3-quota w-full min-w-0 flex flex-col gap-1.5 pt-1">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="flex items-center gap-1.5 text-text-muted">
           <span className="size-1.5 rounded-full bg-green-500" /> Live Quota Usage
@@ -95,10 +95,10 @@ export function LiveQuotaUsage({ apiKey }) {
         <div className="h-full rounded-full bg-neutral-900 dark:bg-white transition-all" style={{ width: limit ? `${pct}%` : "100%", opacity: limit ? 1 : 0.25 }} />
       </div>
       <div className="flex flex-wrap gap-1.5 text-[11px]">
-        <span className="rounded-full border border-border px-2 py-0.5 text-text-muted tabular-nums">
+        <span className="max-w-full rounded-full border border-border px-2 py-0.5 text-text-muted tabular-nums">
           Tokens: {limit ? `${formatLimitAmount(limit.type, used, { unit: false })} / ${formatLimitAmount(limit.type, limit.value, { unit: false })}` : `${formatLimitAmount("tokens", usedTokens, { unit: false })} / Unlimited`}
         </span>
-        <span className="rounded-full border border-border px-2 py-0.5 text-text-muted font-mono break-all">Models: {models}</span>
+        <span className="max-w-full rounded-full border border-border px-2 py-0.5 text-text-muted font-mono break-all">Models: {models}</span>
       </div>
     </div>
   );

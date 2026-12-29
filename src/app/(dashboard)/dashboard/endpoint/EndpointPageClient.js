@@ -1169,8 +1169,8 @@ export default function APIPageClient({ machineId }) {
                       <EpIcon name="layers" size={13} />
                       <KeyAccessSummary access={key.access} onEdit={() => handleEditKey(key)} />
                     </span>
-                    <LiveQuotaUsage apiKey={key} />
                   </div>
+                  <LiveQuotaUsage apiKey={key} />
                 </div>
                 <div className="zam-ep-keyactions zam-ep3-actions">
                   <button
