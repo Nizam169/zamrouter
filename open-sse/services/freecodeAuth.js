@@ -61,7 +61,8 @@ export function freecodeIdentityHeaders() {
     "x-freecode-version": freecodeDesktopVersionSync(),
     "x-freecode-platform": clientPlatform(),
     "x-freecode-architecture": process.arch,
-    "x-freecode-device-label": "Freecode desktop",
+    "x-freecode-device-label": clientPlatform() === "darwin" ? "Free Code on macOS"
+      : clientPlatform() === "win32" ? "Free Code on Windows" : "Free Code on Linux",
   };
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
