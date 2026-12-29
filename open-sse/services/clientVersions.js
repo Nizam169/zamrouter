@@ -4,7 +4,7 @@
 // newest published version, cache it for 6h, and fail open to the last
 // known / pinned version when the source is unreachable. Never downgrade
 // below the pinned fallback.
-export const FREECODE_OPENCODE_PINNED = "2.6.7";
+export const FREECODE_OPENCODE_PINNED = "2.5.1";
 export const FREEPI_PINNED = "0.6.46";
 export const FREECODE_DESKTOP_PINNED = "0.1.0-rc.2045";
 
@@ -75,18 +75,13 @@ async function fetchText(url, init = {}) {
   return res;
 }
 
-// Freecode Desktop bundles the opencode engine; its UA version tracks
-// opencode releases. GitHub /releases/latest redirects to the newest tag
-// (avoids the unauthenticated API rate limit).
-const freecodeOpencode = makeResolver(FREECODE_OPENCODE_PINNED, async () => {
-  const res = await fetchText("https://github.com/anomalyco/opencode/releases/latest", {
-    method: "HEAD",
-    redirect: "manual",
-  });
-  const loc = res.headers.get("location") || "";
-  const m = loc.match(/\/releases\/tag\/v(\d+\.\d+\.\d+)$/);
-  return m ? m[1] : null;
-});
+// Freecode Desktop bundles the opencode engine; its UA version is the
+// engine build inside the Desktop release (resources/engine/version.json),
+// NOT the newest public opencode release — Desktop rc.2045 still bundles
+// engine 2.5.1, and the gateway rejects UA versions Desktop never shipped.
+// Keep this pinned to the bundled engine and bump it when a Desktop
+// release ships a newer engine.
+const freecodeOpencode = makeResolver(FREECODE_OPENCODE_PINNED, async () => null);
 
 // FreePi: newest version from the official changelog (can lead npm) and
 // npm dist-tag latest; take the higher of the two.
