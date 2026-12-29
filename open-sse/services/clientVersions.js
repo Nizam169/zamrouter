@@ -6,6 +6,7 @@
 // below the pinned fallback.
 export const FREECODE_OPENCODE_PINNED = "2.6.7";
 export const FREEPI_PINNED = "0.6.46";
+export const FREECODE_DESKTOP_PINNED = "0.1.0-rc.2045";
 
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const TIMEOUT_MS = 3000;
@@ -24,7 +25,21 @@ function maxSemver(a, b) {
   return a;
 }
 
-function makeResolver(pinned, resolve) {
+function parseRc(v) {
+  const m = String(v || "").match(/^(\d+)\.(\d+)\.(\d+)-rc\.(\d+)$/);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] : null;
+}
+function maxRc(a, b) {
+  const pa = parseRc(a), pb = parseRc(b);
+  if (!pa) return b;
+  if (!pb) return a;
+  for (let i = 0; i < 4; i++) {
+    if (pa[i] !== pb[i]) return pa[i] > pb[i] ? a : b;
+  }
+  return a;
+}
+
+function makeResolver(pinned, resolve, parse = parseSemver, max = maxSemver) {
   let cached = pinned;
   let cachedAt = 0;
   let inflight = null;
@@ -36,7 +51,7 @@ function makeResolver(pinned, resolve) {
         inflight = (async () => {
           try {
             const found = await resolve();
-            if (found && parseSemver(found)) cached = maxSemver(cached, found);
+            if (found && parse(found)) cached = max(cached, found);
           } catch {
             // fail open to last known / pinned
           } finally {
@@ -97,6 +112,26 @@ const freepi = makeResolver(FREEPI_PINNED, async () => {
   return candidates.reduce((acc, v) => maxSemver(acc, v), null);
 });
 
+// Freecode Desktop identity version (x-freecode-version / FreeCode/<v> UA).
+// The gateway rejects stale Desktop builds with desktop_client_required,
+// so track the newest Linux build from the official APT repo index.
+const freecodeDesktop = makeResolver(FREECODE_DESKTOP_PINNED, async () => {
+  const res = await fetchText(
+    "https://releases.freecode.sh/native/desktop-linux/dists/freecode/main/binary-amd64/Packages.gz"
+  );
+  if (!res.ok) return null;
+  const { gunzipSync } = await import("node:zlib");
+  const text = gunzipSync(Buffer.from(await res.arrayBuffer())).toString("utf8");
+  const m = text.match(/^Version:\s*(\d+\.\d+\.\d+)~rc\.(\d+)/m);
+  return m ? `${m[1]}-rc.${m[2]}` : null;
+}, parseRc, maxRc);
+
+export function freecodeDesktopVersionSync() {
+  return freecodeDesktop.sync();
+}
+export async function freecodeDesktopVersion() {
+  return freecodeDesktop.get();
+}
 export function freecodeUserAgentSync() {
   return `opencode/latest/${freecodeOpencode.sync()}/cli`;
 }

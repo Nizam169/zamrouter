@@ -26,6 +26,7 @@ import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { generateDpopKey, isDpopPrivateJwk, randomJti, sha256Base64Url, signDpopProof } from "../utils/dpop.js";
 import { dedupRefresh } from "./tokenRefresh/dedup.js";
+import { freecodeDesktopVersion, freecodeDesktopVersionSync } from "./clientVersions.js";
 
 const readFileAsync = promisify(readFile);
 
@@ -36,7 +37,7 @@ export const FREECODE_CLIENT_ID = "freecode-cli";
 export const FREECODE_SCOPE = "openid profile email offline_access freecode:inference";
 export const FREECODE_INFERENCE_URL = `${FREECODE_API_BASE}/api/workspace/inference/v1/messages`;
 // Desktop build the protocol was observed from; sent as client identity.
-export const FREECODE_CLIENT_VERSION = "0.1.0-rc.2043";
+export const FREECODE_CLIENT_VERSION = "0.1.0-rc.2045";
 
 const TIMEOUT_MS = 30_000;
 
@@ -56,8 +57,8 @@ function clientPlatform() {
 
 export function freecodeIdentityHeaders() {
   const headers = {
-    "User-Agent": `FreeCode/${FREECODE_CLIENT_VERSION}`,
-    "x-freecode-version": FREECODE_CLIENT_VERSION,
+    "User-Agent": `FreeCode/${freecodeDesktopVersionSync()}`,
+    "x-freecode-version": freecodeDesktopVersionSync(),
     "x-freecode-platform": clientPlatform(),
     "x-freecode-architecture": process.arch,
     "x-freecode-device-label": "Freecode desktop",
@@ -257,6 +258,7 @@ export async function freecodeMachineIdentityHeader() {
 
 /** Full Desktop client headers sent on every freecode request. */
 export async function freecodeClientHeaders() {
+  await freecodeDesktopVersion().catch(() => null);
   const headers = { ...freecodeIdentityHeaders() };
   try { headers["x-freecode-installation"] = freecodeInstallationId(); } catch { /* optional */ }
   try { headers["x-freecode-machine-identity"] = await freecodeMachineIdentityHeader(); } catch { /* optional */ }
