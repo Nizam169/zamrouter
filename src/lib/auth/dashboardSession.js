@@ -41,11 +41,30 @@ export async function createDashboardAuthToken(claims = {}) {
 export async function verifyDashboardAuthToken(token) {
   if (!token) return false;
   try {
-    await jwtVerify(token, SECRET);
-    return true;
+    const { payload } = await jwtVerify(token, SECRET);
+    // Owner sessions only: API-key portal tokens share the secret but must
+    // never pass the dashboard guard.
+    return payload.authenticated === true && payload.scope !== "apikey";
   } catch {
     return false;
   }
+}
+
+// --- API-key portal session (read-only, NOT an owner session) ---
+export async function setApiKeyAuthCookie(cookieStore, request, keyId) {
+  const token = await new SignJWT({ scope: "apikey", keyId })
+    .setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("24h").sign(SECRET);
+  cookieStore.set("key_token", token, {
+    httpOnly: true, secure: shouldUseSecureCookie(request), sameSite: "lax", path: "/", maxAge: SESSION_MAX_AGE_SEC,
+  });
+}
+export function clearApiKeyAuthCookie(cookieStore) { cookieStore.delete("key_token"); }
+export async function getApiKeyAuthSession(token) {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, SECRET);
+    return payload.scope === "apikey" && payload.keyId ? payload : null;
+  } catch { return null; }
 }
 
 export async function getDashboardAuthSession(token) {

@@ -23,7 +23,7 @@ import KeyAccessControls, { KeyAccessSummary } from "./components/KeyAccessContr
 import { keyEditPatch } from "./components/keyAccessDraft";
 import styles from "./components/KeyEditor.module.css";
 import KeyLimitFields, { limitFormFromKey, limitFormError, limitPayloadFromForm } from "./components/KeyLimitFields";
-import { KeyLimitBadge, KeyLimitMeter } from "./components/KeyLimitStatus";
+import { KeyLimitBadge, LiveQuotaUsage } from "./components/KeyLimitStatus";
 import { API_KEY_NAME_MAX_LENGTH, API_KEY_NOTE_MAX_LENGTH } from "@/shared/constants/apiKeys.js";
 export default function APIPageClient({ machineId }) {
   const [keys, setKeys] = useState([]);
@@ -31,6 +31,7 @@ export default function APIPageClient({ machineId }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
   const [newKeyLimits, setNewKeyLimits] = useState(() => limitFormFromKey(null));
+  const [newKeyAccess, setNewKeyAccess] = useState(KEY_ACCESS_UNRESTRICTED);
   const [createError, setCreateError] = useState("");
   const [createdKey, setCreatedKey] = useState(null);
   const [savingKey, setSavingKey] = useState(false);
@@ -636,6 +637,7 @@ export default function APIPageClient({ machineId }) {
     setShowAddModal(false);
     setNewKeyName("");
     setNewKeyLimits(limitFormFromKey(null));
+    setNewKeyAccess(KEY_ACCESS_UNRESTRICTED);
     setCreateError("");
   };
 
@@ -649,7 +651,7 @@ export default function APIPageClient({ machineId }) {
       const res = await fetch("/api/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newKeyName.trim(), ...limitPayloadFromForm(newKeyLimits) }),
+        body: JSON.stringify({ name: newKeyName.trim(), access: newKeyAccess, ...limitPayloadFromForm(newKeyLimits) }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -1167,7 +1169,7 @@ export default function APIPageClient({ machineId }) {
                       <EpIcon name="layers" size={13} />
                       <KeyAccessSummary access={key.access} onEdit={() => handleEditKey(key)} />
                     </span>
-                    <KeyLimitMeter status={key.limitStatus} />
+                    <LiveQuotaUsage apiKey={key} />
                   </div>
                 </div>
                 <div className="zam-ep-keyactions zam-ep3-actions">
@@ -1245,9 +1247,8 @@ export default function APIPageClient({ machineId }) {
             placeholder="Production Key"
           />
           <KeyLimitFields idPrefix="new-key" value={newKeyLimits} onChange={(v) => { setNewKeyLimits(v); setCreateError(""); }} />
-          <p className="text-xs text-text-muted">
-            New keys allow all models. To limit access, edit the key before sharing it.
-          </p>
+          <KeyAccessControls access={newKeyAccess} onChange={(a) => { setNewKeyAccess(a); setCreateError(""); }} pickerOpen={pickerOpen} setPickerOpen={setPickerOpen} />
+          <p className="text-xs text-text-muted">Jatah token sekali habis selesai — key tidak bisa login / dipakai lagi. Pilih Unlimited untuk tanpa batas.</p>
           {createError && <p role="alert" className="text-sm text-danger">{createError}</p>}
         </fieldset>
       </Modal>

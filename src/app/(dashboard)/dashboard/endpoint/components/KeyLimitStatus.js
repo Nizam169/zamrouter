@@ -68,3 +68,39 @@ const statusShape = PropTypes.shape({
 });
 KeyLimitBadge.propTypes = { status: statusShape };
 KeyLimitMeter.propTypes = { status: statusShape };
+
+// xrouter-style Live Quota Usage block on the owner key card.
+export function LiveQuotaUsage({ apiKey }) {
+  const limit = apiKey.limit || null;
+  const usedTokens = apiKey.usage?.tokens || 0;
+  const status = apiKey.limitStatus;
+  const used = status?.used ?? usedTokens;
+  const pct = limit ? Math.min(100, Math.round((used / limit.value) * 100)) : 0;
+  const models = apiKey.access?.restricted
+    ? (apiKey.access.allow?.length ? apiKey.access.allow.join(", ") : "—")
+    : "All models";
+  const badge = !limit
+    ? `∞ Unlimited (${formatLimitAmount("tokens", usedTokens, { unit: false })} used)`
+    : status?.blocked ? "Token habis" : `${formatLimitAmount(limit.type, Math.max(0, limit.value - used), { unit: false })} sisa`;
+  return (
+    <div className="w-full flex flex-col gap-1.5 pt-1">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="flex items-center gap-1.5 text-text-muted">
+          <span className="size-1.5 rounded-full bg-green-500" /> Live Quota Usage
+        </span>
+        <span className="rounded-full border border-border px-2 py-0.5 font-medium text-text-main tabular-nums">{badge}</span>
+      </div>
+      <div role="progressbar" aria-label="Live quota usage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
+        <div className="h-full rounded-full bg-neutral-900 dark:bg-white transition-all" style={{ width: limit ? `${pct}%` : "100%", opacity: limit ? 1 : 0.25 }} />
+      </div>
+      <div className="flex flex-wrap gap-1.5 text-[11px]">
+        <span className="rounded-full border border-border px-2 py-0.5 text-text-muted tabular-nums">
+          Tokens: {limit ? `${formatLimitAmount(limit.type, used, { unit: false })} / ${formatLimitAmount(limit.type, limit.value, { unit: false })}` : `${formatLimitAmount("tokens", usedTokens, { unit: false })} / Unlimited`}
+        </span>
+        <span className="rounded-full border border-border px-2 py-0.5 text-text-muted font-mono break-all">Models: {models}</span>
+      </div>
+    </div>
+  );
+}
+LiveQuotaUsage.propTypes = { apiKey: PropTypes.object.isRequired };

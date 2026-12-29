@@ -15,7 +15,7 @@ export const KEY_LIMIT_RESETS = [
   { value: "weekly", label: "Weekly", per: "per week" },
   { value: "monthly", label: "Monthly", per: "per month" },
 ];
-export const KEY_LIMIT_DEFAULT_RESET = "monthly";
+export const KEY_LIMIT_DEFAULT_RESET = "never";
 // Usage ratio at which the dashboard meter turns amber.
 export const KEY_LIMIT_WARN_RATIO = 0.8;
 // Upper bounds reject typos (e.g. an extra 0) rather than real budgets.

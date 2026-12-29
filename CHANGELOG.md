@@ -1,3 +1,9 @@
+# v0.8.4 (2026-12-29)
+
+- Bansos API keys: owner create form now picks allowed models and a one-time token quota (Unlimited or a fixed amount, no reset) like xrouter; key cards show Live Quota Usage bar/badge plus Tokens and Models chips. Exhausted keys are rejected for inference and can no longer log in.
+- Login page gains Owner / API Key tabs. API-key login is a read-only portal (not an owner session) showing remaining-token ring live, allowed models, and a live stream of that key's recent requests.
+- Existing keys stay unlimited/all-models. Theme and providers unchanged.
+
 # v0.8.3 (2026-12-29)
 
 - Renamed the remaining visible "9Router" branding to "ZamRouter" across the dashboard (Usage diagram center node, CLI Tools, Endpoint, Profile, Skills, landing, login hint, and status messages). Internal identifiers are unchanged: data directory (`~/.9router`), `sk_9router` default key, provider keys/model prefixes in generated tool configs, storage keys, and upstream links.

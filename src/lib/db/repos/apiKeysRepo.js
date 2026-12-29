@@ -62,11 +62,11 @@ export async function createApiKey(name, machineId, limits = {}) {
     machineId,
     isActive: true,
     createdAt: new Date().toISOString(),
-    access: { restricted: false, allow: [] },
+    access: limits.access || { restricted: false, allow: [] },
     limit: limits.limit || null,
     expiresAt: limits.expiresAt || null,
   };
-  const cols = keyAccessToColumns(KEY_ACCESS_UNRESTRICTED);
+  const cols = keyAccessToColumns(apiKey.access);
   db.run(
     `INSERT INTO apiKeys(id, key, name, machineId, isActive, createdAt, accessRestricted, accessAllow, note, limitType, limitValue, limitReset, expiresAt) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [apiKey.id, apiKey.key, apiKey.name, apiKey.machineId, 1, apiKey.createdAt, cols.accessRestricted, cols.accessAllow, apiKey.note,
@@ -116,4 +116,20 @@ export async function getApiKeyPeriodUsage(key, reset, now = new Date()) {
     start ? [key, start.toISOString()] : [key]
   );
   return { cost: row?.cost || 0, tokens: row?.tokens || 0 };
+}
+
+/** All-time spend of `key`: { cost, tokens, requests }. */
+export async function getApiKeyTotalUsage(key) {
+  const db = await getAdapter();
+  const row = db.get(
+    `SELECT COALESCE(SUM(cost),0) AS cost, COALESCE(SUM(promptTokens+completionTokens),0) AS tokens, COUNT(*) AS requests FROM usageHistory WHERE apiKey = ?`, [key]);
+  return { cost: row?.cost || 0, tokens: row?.tokens || 0, requests: row?.requests || 0 };
+}
+
+/** Recent requests made with `key`, newest first (portal live stream). */
+export async function getApiKeyRecentUsage(key, limit = 20) {
+  const db = await getAdapter();
+  return db.all(
+    `SELECT timestamp, provider, model, promptTokens, completionTokens, status FROM usageHistory WHERE apiKey = ? ORDER BY id DESC LIMIT ?`,
+    [key, limit]);
 }

@@ -19,6 +19,20 @@ export default function LoginPage() {
   const [samlConfigured, setSamlConfigured] = useState(false);
   const [samlLoginLabel, setSamlLoginLabel] = useState("Sign in with SAML SSO");
   const [mustChange, setMustChange] = useState(false);
+  const [tab, setTab] = useState("owner");
+  const [apiKey, setApiKey] = useState("");
+  const [keyError, setKeyError] = useState("");
+  const [keyLoading, setKeyLoading] = useState(false);
+  const handleKeyLogin = async (e) => {
+    e.preventDefault(); setKeyLoading(true); setKeyError("");
+    try {
+      const res = await fetch("/api/auth/key-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: apiKey.trim() }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) window.location.assign("/key-portal");
+      else setKeyError(data.error || "API key tidak valid");
+    } catch { setKeyError("An error occurred. Please try again."); }
+    finally { setKeyLoading(false); }
+  };
   const [newPassword, setNewPassword] = useState("");
 
   // Countdown for rate-limit
@@ -167,7 +181,22 @@ export default function LoginPage() {
         </div>
 
         <Card>
-          {mustChange ? (
+          {!mustChange && (
+            <div className="flex rounded-full border border-border p-1 mb-4" role="tablist" aria-label="Login type">
+              {[["owner", "Owner"], ["apikey", "API Key"]].map(([v, label]) => (
+                <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+                  className={`flex-1 rounded-full py-2 text-sm font-semibold transition ${tab === v ? "bg-neutral-900 text-white dark:bg-white dark:text-black" : "text-text-muted"}`}>{label}</button>
+              ))}
+            </div>
+          )}
+          {!mustChange && tab === "apikey" ? (
+            <form onSubmit={handleKeyLogin} className="flex flex-col gap-4">
+              <Input label="API Key" type="password" autoComplete="off" placeholder="Paste your API key"
+                value={apiKey} onChange={(e) => setApiKey(e.target.value)} required error={keyError} />
+              <Button type="submit" variant="primary" className="w-full" loading={keyLoading} disabled={!apiKey.trim()}>Lihat Token</Button>
+              <p className="text-xs text-center text-text-muted">Read-only — cek sisa token &amp; model, bukan login owner.</p>
+            </form>
+          ) : mustChange ? (
             <form onSubmit={handleSetNewPassword} className="flex flex-col gap-4">
               <p className="text-sm text-amber-700 dark:text-amber-400 text-center">
                 Set a new password before accessing the dashboard remotely.

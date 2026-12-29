@@ -16,7 +16,7 @@ import { formatLimitAmount } from "@/shared/utils/keyLimits.js";
 
 const NO_LIMIT = "none";
 const MODE_OPTIONS = [
-  { value: NO_LIMIT, label: "No limit" },
+  { value: NO_LIMIT, label: "Unlimited" },
   { value: "usd", label: "USD" },
   { value: "tokens", label: "Tokens" },
 ];

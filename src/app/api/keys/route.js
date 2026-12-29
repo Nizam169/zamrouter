@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getApiKeys, createApiKey } from "@/lib/localDb";
-import { getApiKeyPeriodUsage } from "@/lib/db/index.js";
+import { getApiKeyPeriodUsage, getApiKeyTotalUsage } from "@/lib/db/index.js";
+import { validateKeyAccessInput } from "@/shared/utils/keyAccess.js";
 import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { keyLimitStatus, validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 
@@ -14,6 +15,7 @@ export async function GET() {
     for (const k of keys) {
       const usage = k.limit ? await getApiKeyPeriodUsage(k.key, k.limit.reset) : null;
       k.limitStatus = keyLimitStatus(k, usage);
+      k.usage = await getApiKeyTotalUsage(k.key);
     }
     return NextResponse.json({ keys });
   } catch (error) {
@@ -34,6 +36,11 @@ export async function POST(request) {
 
     const limits = validateKeyLimitInput(body);
     if (!limits.ok) return NextResponse.json({ error: limits.error }, { status: 400 });
+    if (body.access !== undefined) {
+      const checked = validateKeyAccessInput(body.access);
+      if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+      limits.value.access = checked.value;
+    }
 
     // Always get machineId from server
     const machineId = await getConsistentMachineId();
