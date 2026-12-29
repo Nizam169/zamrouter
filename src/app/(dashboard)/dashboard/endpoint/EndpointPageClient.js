@@ -32,6 +32,7 @@ export default function APIPageClient({ machineId }) {
   const [newKeyName, setNewKeyName] = useState("");
   const [newKeyLimits, setNewKeyLimits] = useState(() => limitFormFromKey(null));
   const [newKeyAccess, setNewKeyAccess] = useState(KEY_ACCESS_UNRESTRICTED);
+  const [createStep, setCreateStep] = useState(0);
   const [createError, setCreateError] = useState("");
   const [createdKey, setCreatedKey] = useState(null);
   const [savingKey, setSavingKey] = useState(false);
@@ -635,6 +636,7 @@ export default function APIPageClient({ machineId }) {
 
   const closeAddModal = () => {
     setShowAddModal(false);
+    setCreateStep(0);
     setNewKeyName("");
     setNewKeyLimits(limitFormFromKey(null));
     setNewKeyAccess(KEY_ACCESS_UNRESTRICTED);
@@ -1214,31 +1216,90 @@ export default function APIPageClient({ machineId }) {
         )}
       </Card>
 
-      {/* Add Key Modal */}
+      {/* Add Key Modal — wizard: Name → Limit → Models */}
       <Modal
         isOpen={showAddModal}
         title="Create API Key"
         size="xl"
         className={styles.editor}
+        inert={pickerOpen}
         onClose={() => !savingKey && closeAddModal()}
         footer={
-          <>
-            <Button onClick={closeAddModal} variant="ghost" disabled={savingKey}>Cancel</Button>
-            <Button onClick={handleCreateKey} loading={savingKey} disabled={!newKeyName.trim()}>Create</Button>
-          </>
+          <div className="flex w-full items-center justify-between gap-2">
+            {createStep === 0 ? (
+              <Button onClick={closeAddModal} variant="ghost" disabled={savingKey}>Cancel</Button>
+            ) : (
+              <Button onClick={() => setCreateStep(createStep - 1)} variant="ghost" disabled={savingKey}>Back</Button>
+            )}
+            {createStep < 2 ? (
+              <Button
+                disabled={createStep === 0 ? !newKeyName.trim() : false}
+                onClick={() => {
+                  if (createStep === 1) {
+                    const invalid = limitFormError(newKeyLimits);
+                    if (invalid) return setCreateError(invalid);
+                  }
+                  setCreateError("");
+                  setCreateStep(createStep + 1);
+                }}
+              >Continue</Button>
+            ) : (
+              <Button onClick={handleCreateKey} loading={savingKey} disabled={!newKeyName.trim()}>Create</Button>
+            )}
+          </div>
         }
       >
         <fieldset disabled={savingKey} className={styles.content}>
-          <Input
-            label="Key Name"
-            maxLength={API_KEY_NAME_MAX_LENGTH}
-            value={newKeyName}
-            onChange={(e) => setNewKeyName(e.target.value)}
-            placeholder="Production Key"
-          />
-          <KeyLimitFields idPrefix="new-key" value={newKeyLimits} onChange={(v) => { setNewKeyLimits(v); setCreateError(""); }} />
-          <KeyAccessControls access={newKeyAccess} onChange={(a) => { setNewKeyAccess(a); setCreateError(""); }} pickerOpen={pickerOpen} setPickerOpen={setPickerOpen} />
-          <p className="text-xs text-text-muted">Jatah token sekali habis selesai — key tidak bisa login / dipakai lagi. Pilih Unlimited untuk tanpa batas.</p>
+          <div aria-label={`Step ${createStep + 1} of 3`}>
+            <div className="mb-2 flex items-center justify-between text-xs font-medium">
+              {["Name", "Limit", "Models"].map((label, i) => (
+                <button key={label} type="button" disabled={i > createStep}
+                  onClick={() => i < createStep && setCreateStep(i)}
+                  className={i === createStep ? "text-text-main" : "text-text-muted"} aria-current={i === createStep ? "step" : undefined}>
+                  {i + 1}. {label}
+                </button>
+              ))}
+            </div>
+            <div className="h-1 overflow-hidden rounded-full bg-surface-3">
+              <div className="h-full rounded-full bg-[var(--color-text-main)] transition-all" style={{ width: `${((createStep + 1) / 3) * 100}%` }} />
+            </div>
+          </div>
+
+          {createStep === 0 && (
+            <>
+              <Input
+                label="Key Name"
+                maxLength={API_KEY_NAME_MAX_LENGTH}
+                value={newKeyName}
+                onChange={(e) => setNewKeyName(e.target.value)}
+                placeholder="Production Key"
+                autoFocus
+              />
+              <p className="text-xs text-text-muted">Nama buat ngenalin key ini, mis. nama orang / aplikasi yang dikasih bansos.</p>
+            </>
+          )}
+
+          {createStep === 1 && (
+            <>
+              <KeyLimitFields wizard idPrefix="new-key" value={newKeyLimits} onChange={(v) => { setNewKeyLimits(v); setCreateError(""); }} />
+              <p className="text-xs text-text-muted">Jatah sekali habis selesai — key tidak bisa login / dipakai lagi. Pilih Unlimited untuk tanpa batas.</p>
+            </>
+          )}
+
+          {createStep === 2 && (
+            <>
+              <div className="rounded-2xl border border-border px-3.5 py-3 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate font-semibold text-text-main">{newKeyName.trim() || "—"}</span>
+                  <span className="shrink-0 text-xs text-text-muted">
+                    {newKeyLimits.mode === "none" ? "∞ Unlimited" : `${newKeyLimits.amount || "0"} ${newKeyLimits.mode === "usd" ? "USD" : "tokens"} · resets ${newKeyLimits.reset}`}
+                  </span>
+                </div>
+              </div>
+              <KeyAccessControls access={newKeyAccess} onChange={(a) => { setNewKeyAccess(a); setCreateError(""); }} pickerOpen={pickerOpen} setPickerOpen={setPickerOpen} />
+            </>
+          )}
+
           {createError && <p role="alert" className="text-sm text-danger">{createError}</p>}
         </fieldset>
       </Modal>

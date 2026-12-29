@@ -128,6 +128,7 @@ export default function ModelSelectModal({
 
   const { getCaps } = useModelCaps();
   const [searchQuery, setSearchQuery] = useState("");
+  const [expandedProviders, setExpandedProviders] = useState({});
   const [combos, setCombos] = useState([]);
   const [providerNodes, setProviderNodes] = useState([]);
   const [customModels, setCustomModels] = useState([]);
@@ -584,6 +585,10 @@ export default function ModelSelectModal({
     }
   };
 
+  const isMulti = !closeOnSelect;
+  const toggleProvider = (id, currentlyOpen) =>
+    setExpandedProviders((prev) => ({ ...prev, [id]: !currentlyOpen }));
+
   return (
     <Modal
       isOpen={isOpen}
@@ -597,14 +602,19 @@ export default function ModelSelectModal({
       footer={null}
     >
       {/* Info bar */}
-      <div className="flex items-center gap-2 mb-3 px-2.5 py-2 bg-brand-500/8 border border-brand-500/20 rounded-lg text-xs text-text-muted">
+      {!isMulti && (<div className="flex items-center gap-2 mb-3 px-2.5 py-2 bg-brand-500/8 border border-brand-500/20 rounded-lg text-xs text-text-muted">
         <span className="material-symbols-outlined text-primary shrink-0" style={{ fontSize: "14px" }}>info</span>
         <span>
           {allowProviderWildcard
             ? "Click to add/remove a model, or click a provider name for wildcard (e.g. provider/*). Search supports exclusions (e.g. claude -haiku) and RegEx (/pattern/)."
             : "Click to add, click again to remove. Search supports exclusions (e.g. claude -haiku) and RegEx (/pattern/)."}
         </span>
-      </div>
+      </div>)}
+      {isMulti && (
+        <p className="mb-3 text-xs text-text-muted">
+          {visibleModels.length} {translate("models")} · {addedModelValues.length} {translate("selected")} — tap a provider to expand, tap a model to add/remove.
+        </p>
+      )}
 
       {/* Search & batch actions */}
       <div className="mb-3 space-y-2">
@@ -621,7 +631,7 @@ export default function ModelSelectModal({
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-20 py-1.5 bg-surface border border-border rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className={`w-full pl-8 pr-20 ${isMulti ? "py-2.5 text-sm rounded-xl" : "py-1.5 text-xs rounded"} bg-surface border border-border focus:outline-none focus:ring-1 focus:ring-primary/50`}
           />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {parsedQuery.isRegex && (
@@ -660,7 +670,7 @@ export default function ModelSelectModal({
                 <button
                   type="button"
                   onClick={handleSelectAllVisible}
-                  className="px-2 py-0.5 rounded text-[11px] font-medium bg-brand-500/10 text-primary hover:bg-brand-500/20 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg whitespace-nowrap text-[11px] font-medium bg-brand-500/10 text-primary hover:bg-brand-500/20 transition-colors cursor-pointer"
                   title="Select all filtered models"
                 >
                   {translate("Select All")} ({visibleUnadded.length})
@@ -670,7 +680,7 @@ export default function ModelSelectModal({
                 <button
                   type="button"
                   onClick={handleDeselectAllVisible}
-                  className="px-2 py-0.5 rounded text-[11px] font-medium bg-border/40 text-text-muted hover:text-text-main hover:bg-border/60 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg whitespace-nowrap text-[11px] font-medium bg-border/40 text-text-muted hover:text-text-main hover:bg-border/60 transition-colors cursor-pointer"
                   title="Deselect all filtered models"
                 >
                   {translate("Deselect All")} ({visibleAdded.length})
@@ -682,51 +692,85 @@ export default function ModelSelectModal({
       </div>
 
       {/* Models grouped by provider - compact */}
-      <div className="max-h-[400px] overflow-y-auto space-y-3">
+      <div className={`${isMulti ? "max-h-[52vh] space-y-2 pr-0.5" : "max-h-[400px] space-y-3"} overflow-y-auto`}>
         {/* Combos section - always first */}
-        {filteredCombos.length > 0 && (
-          <div>
+        {filteredCombos.length > 0 && (() => {
+          const comboSelected = filteredCombos.filter((c) => addedModelValues.includes(c.name)).length;
+          const comboOpen = !isMulti || searchQuery ? true : (expandedProviders.__combos ?? comboSelected > 0);
+          return (
+          <div className={isMulti ? "rounded-2xl border border-border overflow-hidden" : ""}>
+            {isMulti ? (
+              <button type="button" onClick={() => toggleProvider("__combos", comboOpen)} aria-expanded={comboOpen}
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left cursor-pointer hover:bg-surface-2">
+                <span className="material-symbols-outlined text-text-main text-[20px]">layers</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block truncate text-sm font-semibold text-text-main">Combos</span>
+                  <span className="block text-[11px] text-text-muted">{filteredCombos.length} combos</span>
+                </span>
+                {comboSelected > 0 && <span className="shrink-0 rounded-full bg-[var(--color-text-main)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-surface)]">{comboSelected} selected</span>}
+                <span className="material-symbols-outlined shrink-0 text-text-muted text-[20px]">{comboOpen ? "expand_less" : "expand_more"}</span>
+              </button>
+            ) : (
             <div className="flex items-center gap-1.5 mb-1.5 sticky top-0 bg-surface py-0.5">
               <span className="material-symbols-outlined text-primary text-[14px]">layers</span>
               <span className="text-xs font-medium text-primary">Combos</span>
               <span className="text-[10px] text-text-muted">({filteredCombos.length})</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
+            </div>)}
+            {comboOpen && (
+            <div className={isMulti ? "flex flex-col gap-1.5 px-2 pb-2" : "flex flex-wrap gap-1.5"}>
               {filteredCombos.map((combo) => {
+                const isAdded = addedModelValues.includes(combo.name);
                 const isSelected = selectedModel === combo.name;
                 return (
                   <button
                     key={combo.id}
                     onClick={() => handleSelect({ id: combo.name, name: combo.name, value: combo.name })}
-                    className={`
-                      px-2 py-1 rounded-xl text-xs font-medium transition-all border hover:cursor-pointer flex items-center gap-1
-                      ${isSelected
-                        ? "bg-brand-500/10 text-primary border-brand-500/40"
-                        : addedModelValues.includes(combo.name)
-                          ? "bg-brand-500/10 border-brand-500/40 text-primary hover:bg-brand-500/15"
-                          : "bg-surface border-border text-text-main hover:border-brand-500/50 hover:bg-brand-500/5"
-                      }
-                    `}
+                    className={isMulti
+                      ? `flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium cursor-pointer ${isAdded ? "border-[var(--color-text-main)] bg-surface-2 text-text-main" : "border-border bg-surface text-text-main hover:border-text-muted"}`
+                      : `px-2 py-1 rounded-xl text-xs font-medium transition-all border hover:cursor-pointer flex items-center gap-1 ${isSelected || isAdded ? "bg-brand-500/10 text-primary border-brand-500/40" : "bg-surface border-border text-text-main hover:border-brand-500/50 hover:bg-brand-500/5"}`}
                   >
-                    {addedModelValues.includes(combo.name) && (
+                    {isMulti && (
+                      <span className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border ${isAdded ? "border-[var(--color-text-main)] bg-[var(--color-text-main)] text-[var(--color-surface)]" : "border-border text-transparent"}`}>
+                        <span className="material-symbols-outlined leading-none" style={{ fontSize: "13px" }}>check</span>
+                      </span>
+                    )}
+                    {!isMulti && isAdded && (
                       <span className="material-symbols-outlined leading-none" style={{ fontSize: "10px" }}>check</span>
                     )}
-                    {combo.name}
+                    <span className={isMulti ? "flex-1 min-w-0 truncate" : ""}>{combo.name}</span>
                   </button>
                 );
               })}
-            </div>
+            </div>)}
           </div>
-        )}
+          );
+        })()}
 
         {/* Provider models */}
-        {Object.entries(filteredGroups).map(([providerId, group]) => {
+        {Object.entries(filteredGroups).map(([providerId, group], groupIndex) => {
           const wildcardValue = `${group.alias || providerId}/*`;
           const isWildcardAdded = allowProviderWildcard && addedModelValues.includes(wildcardValue);
+          const selectedCount = group.models.filter((m) => addedModelValues.includes(m.value)).length + (isWildcardAdded ? 1 : 0);
+          const isOpenGroup = !isMulti || searchQuery ? true
+            : (expandedProviders[providerId] ?? (selectedCount > 0 || groupIndex === 0));
 
           return (
-            <div key={providerId}>
-              {/* Provider header */}
+            <div key={providerId} className={isMulti ? "rounded-2xl border border-border overflow-hidden" : ""}>
+              {isMulti ? (
+                <div className="flex w-full items-center gap-2.5 px-3 py-2.5 hover:bg-surface-2">
+                  <ProviderIcon src={`/providers/${providerId}.png`} alt={group.name} size={22}
+                    fallbackText={(group.name || providerId).slice(0, 2).toUpperCase()} fallbackColor={group.color} />
+                  <button type="button" onClick={() => toggleProvider(providerId, isOpenGroup)} aria-expanded={isOpenGroup}
+                    className="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer">
+                    <span className="flex-1 min-w-0">
+                      <span className="block truncate text-sm font-semibold text-text-main">{group.name}</span>
+                      <span className="block text-[11px] text-text-muted">{group.models.length} {translate("models")}</span>
+                    </span>
+                    {selectedCount > 0 && <span className="shrink-0 rounded-full bg-[var(--color-text-main)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-surface)]">{selectedCount} selected</span>}
+                    <span className="material-symbols-outlined shrink-0 text-text-muted text-[20px]">{isOpenGroup ? "expand_less" : "expand_more"}</span>
+                  </button>
+                </div>
+              ) : (
               <div className="flex items-center gap-1.5 mb-1.5 sticky top-0 bg-surface py-0.5 z-10">
                 <ProviderIcon
                   src={`/providers/${providerId}.png`}
@@ -762,12 +806,43 @@ export default function ModelSelectModal({
                 <span className="text-[10px] text-text-muted">
                   ({group.models.length})
                 </span>
-              </div>
+              </div>)}
 
-            <div className="flex flex-wrap gap-1.5">
+            {isOpenGroup && (
+            <div className={isMulti ? "flex flex-col gap-1.5 px-2 pb-2" : "flex flex-wrap gap-1.5"}>
+              {isMulti && allowProviderWildcard && (
+                <button type="button" onClick={() => handleSelect({ value: wildcardValue, name: wildcardValue })}
+                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium cursor-pointer ${isWildcardAdded ? "border-[var(--color-text-main)] bg-surface-2 text-text-main" : "border-dashed border-border bg-surface text-text-main hover:border-text-muted"}`}>
+                  <span className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border ${isWildcardAdded ? "border-[var(--color-text-main)] bg-[var(--color-text-main)] text-[var(--color-surface)]" : "border-border text-transparent"}`}>
+                    <span className="material-symbols-outlined leading-none" style={{ fontSize: "13px" }}>check</span>
+                  </span>
+                  <span className="flex-1 min-w-0 truncate">All {group.name} models</span>
+                  <span className="shrink-0 font-mono text-[10px] text-text-muted">{wildcardValue}</span>
+                </button>
+              )}
               {group.models.map((model) => {
                 const isSelected = selectedModel === model.value;
+                const isAdded = addedModelValues.includes(model.value);
                 const isPlaceholder = model.isPlaceholder;
+                if (isMulti) {
+                  return (
+                  <button
+                    key={model.value}
+                    onClick={() => handleSelect(model)}
+                    title={isPlaceholder ? "Select to pre-fill, then edit model ID in the input" : model.name}
+                    className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium cursor-pointer ${isPlaceholder ? "border-dashed border-border text-text-muted italic" : isAdded ? "border-[var(--color-text-main)] bg-surface-2 text-text-main" : "border-border bg-surface text-text-main hover:border-text-muted"}`}
+                  >
+                    <span className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border ${isAdded && !isPlaceholder ? "border-[var(--color-text-main)] bg-[var(--color-text-main)] text-[var(--color-surface)]" : "border-border text-transparent"}`}>
+                      <span className="material-symbols-outlined leading-none" style={{ fontSize: "13px" }}>check</span>
+                    </span>
+                    <span className="flex-1 min-w-0 truncate">{model.name}</span>
+                    {model.isCustom && <span className="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[9px] font-medium text-text-muted">custom</span>}
+                    <span className="flex w-10 shrink-0 items-center justify-end">
+                      <CapacityBadges caps={getCaps(model.value)} size={15} />
+                    </span>
+                  </button>
+                  );
+                }
                 return (
                   <button
                     key={model.value}
@@ -779,14 +854,14 @@ export default function ModelSelectModal({
                         ? "border-dashed border-border text-text-muted hover:border-brand-500/50 hover:text-primary bg-surface italic"
                         : isSelected
                           ? "bg-brand-500/10 text-primary border-brand-500/40"
-                          : addedModelValues.includes(model.value)
+                          : isAdded
                             ? "bg-brand-500/10 border-brand-500/40 text-primary hover:bg-brand-500/15"
                             : "bg-surface border-border text-text-main hover:border-brand-500/50 hover:bg-brand-500/5"
                       }
                     `}
                   >
                     <span className="flex items-center gap-1">
-                      {addedModelValues.includes(model.value) && !isPlaceholder && (
+                      {isAdded && !isPlaceholder && (
                         <span className="material-symbols-outlined leading-none" style={{ fontSize: "10px" }}>check</span>
                       )}
                       {isPlaceholder ? (
@@ -810,7 +885,7 @@ export default function ModelSelectModal({
                   </button>
                 );
               })}
-            </div>
+            </div>)}
           </div>
         );
       })}
@@ -824,6 +899,14 @@ export default function ModelSelectModal({
         </div>
       )}
       </div>
+      {isMulti && (
+        <div className="sticky bottom-0 -mx-1 mt-3 bg-surface px-1 pb-1 pt-2">
+          <button type="button" onClick={() => { onClose(); setSearchQuery(""); }}
+            className="w-full rounded-xl bg-[var(--color-text-main)] py-3 text-sm font-semibold text-[var(--color-surface)] cursor-pointer hover:opacity-90">
+            Done · {addedModelValues.length} {translate("selected")}
+          </button>
+        </div>
+      )}
     </Modal>
   );
 }

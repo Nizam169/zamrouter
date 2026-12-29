@@ -85,11 +85,63 @@ function summary(form) {
   return parts.join(" ");
 }
 
-export default function KeyLimitFields({ value, onChange, idPrefix }) {
+const AMOUNT_PRESETS = {
+  tokens: [100000, 1000000, 10000000, 100000000],
+  usd: [1, 5, 10, 50],
+};
+const presetLabel = (mode, n) => mode === "usd" ? `$${n}` : n >= 1000000 ? `${n / 1000000}M` : `${n / 1000}K`;
+
+export default function KeyLimitFields({ value, onChange, idPrefix, wizard = false }) {
   const set = (patch) => onChange({ ...value, ...patch });
   const hasLimit = value.mode !== NO_LIMIT;
   const custom = value.expiry === "custom";
   const description = summary(value);
+
+  if (wizard) {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-sm font-medium text-text-main">Usage limit</span>
+          <SegmentedControl size="sm" ariaLabel="Usage limit type" options={MODE_OPTIONS} value={value.mode}
+            onChange={(mode) => set({ mode, amount: mode === value.mode ? value.amount : "" })} className={styles.segments} />
+        </div>
+        {hasLimit && (
+          <div className="flex flex-col gap-2">
+            <Input id={`${idPrefix}-limit-amount`} label={value.mode === "usd" ? "Amount (USD)" : "Amount (tokens)"}
+              type="number" inputMode={value.mode === "usd" ? "decimal" : "numeric"} min="0"
+              step={value.mode === "usd" ? "any" : "1"} placeholder={value.mode === "usd" ? "10.00" : "1000000"}
+              value={value.amount} onChange={(e) => set({ amount: e.target.value })} />
+            <div className="flex flex-wrap gap-1.5" aria-label="Amount presets">
+              {AMOUNT_PRESETS[value.mode].map((n) => (
+                <button key={n} type="button" onClick={() => set({ amount: String(n) })}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer ${Number(value.amount) === n ? "border-[var(--color-text-main)] bg-[var(--color-text-main)] text-[var(--color-surface)]" : "border-border text-text-main hover:border-text-muted"}`}>
+                  {presetLabel(value.mode, n)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <Select id={`${idPrefix}-expiry`} label="Expires" options={EXPIRY_OPTIONS} value={value.expiry}
+            onChange={(e) => set({ expiry: e.target.value })} />
+          {hasLimit ? (
+            <Select id={`${idPrefix}-limit-reset`} label="Resets" options={RESET_OPTIONS} value={value.reset}
+              onChange={(e) => set({ reset: e.target.value })} />
+          ) : (
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-text-main">Resets</span>
+              <div className="flex min-h-[42px] items-center rounded-xl border border-border px-3 text-sm text-text-muted">—</div>
+            </div>
+          )}
+        </div>
+        {custom && (
+          <Input id={`${idPrefix}-expiry-date`} label="Expiry date" type="date" min={toDateInput(new Date())}
+            value={value.customDate} onChange={(e) => set({ customDate: e.target.value })} />
+        )}
+        {description && <p className="text-xs text-text-muted">{description}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -168,4 +220,5 @@ KeyLimitFields.propTypes = {
   }).isRequired,
   onChange: PropTypes.func.isRequired,
   idPrefix: PropTypes.string.isRequired,
+  wizard: PropTypes.bool,
 };
