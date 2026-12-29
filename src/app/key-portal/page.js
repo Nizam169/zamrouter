@@ -13,6 +13,19 @@ const ago = (ts) => {
 export default function KeyPortalPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState("");
+  const copyModel = async (m) => {
+    try { await navigator.clipboard.writeText(m); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = m; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    setCopied(m);
+    setTimeout(() => setCopied((c) => (c === m ? "" : c)), 1600);
+  };
   useEffect(() => {
     let alive = true;
     const load = async () => {
@@ -87,8 +100,18 @@ export default function KeyPortalPage() {
           <div className="rounded-3xl border border-border bg-surface divide-y divide-border overflow-hidden">
             {(data.models?.length ? data.models : ["Semua model"]).map((m) => (
               <div key={m} className="flex items-center gap-3 px-4 py-3">
-                <span className="font-mono text-sm text-text-main flex-1 break-all">{m}</span>
-                <span className="flex items-center gap-1.5 text-xs text-text-muted"><span className="size-2 rounded-full bg-green-500" />Aktif</span>
+                <span className="font-mono text-sm text-text-main flex-1 min-w-0 break-all">{m}</span>
+                <span className="flex items-center gap-1.5 text-xs text-text-muted shrink-0"><span className="size-2 rounded-full bg-green-500" />Aktif</span>
+                {data.models?.length > 0 && (
+                  <button type="button" onClick={() => copyModel(m)} aria-label={`Salin model ${m}`} title="Salin model"
+                    className="shrink-0 grid place-items-center size-9 rounded-full border border-border text-text-muted hover:text-text-main active:scale-95 transition">
+                    {copied === m ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                    )}
+                  </button>
+                )}
               </div>
             ))}
           </div>
