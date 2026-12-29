@@ -29,7 +29,7 @@ export class FreecodeExecutor extends DefaultExecutor {
     return { ...result, response: await unwrapInferenceProgress(result.response) };
   }
 
-  buildHeaders(credentials, stream = true) {
+  buildHeaders(credentials, stream = true, url, model) {
     const preSigned = credentials?.providerSpecificData?._freecodeHeaders || {};
     const headers = {
       "Content-Type": "application/json",
@@ -65,6 +65,17 @@ export class FreecodeExecutor extends DefaultExecutor {
       "accept-encoding": "identity",
     };
     if (stream) headers["Accept"] = "text/event-stream";
+    // muse-ember is only routed for clients that declare the ember
+    // fallback capability (Desktop runtime.mjs emberFallback config);
+    // without it the gateway 403s unsupported_model_route even though
+    // the account's funded catalog includes muse-ember (verified
+    // 2026-12-29: baseline 403, with these headers 200 served as
+    // muse-ember). Desktop sends the user message id as turn id; a
+    // random one is accepted.
+    if (model === "muse-ember") {
+      headers["x-freecode-ember-fallback-v1"] = "1";
+      headers["x-freecode-ember-turn-id"] = `msg_${crypto.randomUUID().replace(/-/g, "")}`;
+    }
     return headers;
   }
 

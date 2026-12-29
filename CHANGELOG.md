@@ -2,6 +2,7 @@
 
 - Fixed FreePi `426 upgrade_required`: upstream raised its minimum CLI version. ZamRouter now resolves the newest published FreePi client version dynamically (changelog/npm; cached 6h, pinned fallback, never downgrades) and sends it on inference.
 - Fixed Freecode `403 desktop_client_required`: the gateway now also requires the Desktop inference-progress protocol — both `x-freecode-resumable: 1` and `x-freecode-inference-progress: 1` headers (either alone still 403s), with the response wrapped in `application/vnd.freecode.inference-progress` frames that ZamRouter unwraps back to the plain Anthropic JSON/SSE. Desktop identity version is resolved dynamically from the official APT repo (cached 6h, pinned fallback). No reconnect needed.
+- Fixed Freecode `fc/muse-ember` returning 403 `unsupported_model_route`: the gateway only routes muse-ember for clients declaring the ember fallback capability, so ZamRouter now sends `x-freecode-ember-fallback-v1: 1` plus an `x-freecode-ember-turn-id` on muse-ember requests, like Desktop/web. `fc/free` is unchanged. The Freecode model list now matches the web/Desktop picker (adds `fc/gpt-astra` and `fc/ergo`); Gemini/Astra allowance and Ergo's Premium Week voucher are still enforced by the Freecode account itself.
 - Theme, providers, and backend otherwise unchanged from v0.8.4.
 
 # v0.8.4 (2026-12-29)

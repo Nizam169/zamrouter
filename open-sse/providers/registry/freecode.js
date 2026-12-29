@@ -53,6 +53,14 @@ export default {
     {
       "id": "gemini-neon",
       "name": "Gemini Helium (Freecode)"
+    },
+    {
+      "id": "gpt-astra",
+      "name": "GPT-6.3 Astra (Freecode)"
+    },
+    {
+      "id": "ergo",
+      "name": "Ergo (Freecode)"
     }
   ]
 };
