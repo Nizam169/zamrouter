@@ -33,12 +33,12 @@ const readConfig = async () => {
 
 const has9RouterConfig = (config) => {
   if (!Array.isArray(config)) return false;
-  return config.some((entry) => entry.name === "9Router");
+  return config.some((entry) => entry.name === "ZamRouter");
 };
 
 const get9RouterEntry = (config) => {
   if (!Array.isArray(config)) return null;
-  return config.find((entry) => entry.name === "9Router") || null;
+  return config.find((entry) => entry.name === "ZamRouter") || null;
 };
 
 // GET - Read current copilot config
@@ -137,12 +137,12 @@ export async function DELETE() {
       throw error;
     }
 
-    config = config.filter((e) => e.name !== "9Router");
+    config = config.filter((e) => e.name !== "ZamRouter");
     await fs.writeFile(configPath, JSON.stringify(config, null, 2));
 
     return NextResponse.json({
       success: true,
-      message: "9Router removed from Copilot config",
+      message: "ZamRouter removed from Copilot config",
     });
   } catch (error) {
     console.log("Error resetting copilot settings:", error);
