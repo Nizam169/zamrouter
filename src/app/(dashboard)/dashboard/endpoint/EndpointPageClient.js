@@ -19,7 +19,7 @@ import EpIcon from "./components/EpIcon";
 import Tooltip from "./components/Tooltip";
 import SecurityWarning from "./components/SecurityWarning";
 import { KEY_ACCESS_UNRESTRICTED } from "@/shared/constants/keyAccess.js";
-import KeyAccessControls, { KeyAccessSummary } from "./components/KeyAccessControls";
+import KeyAccessControls from "./components/KeyAccessControls";
 import { keyEditPatch } from "./components/keyAccessDraft";
 import styles from "./components/KeyEditor.module.css";
 import KeyLimitFields, { limitFormFromKey, limitFormError, limitPayloadFromForm } from "./components/KeyLimitFields";
@@ -1160,17 +1160,7 @@ export default function APIPageClient({ machineId }) {
                   {key.note && (
                     <p className="zam-ep3-note" title={key.note}>{key.note}</p>
                   )}
-                  <div className="zam-ep-keymeta zam-ep3-chips">
-                    <span className="zam-ep3-chip">
-                      <EpIcon name="calendar" size={13} />
-                      Created {new Date(key.createdAt).toLocaleDateString()}
-                    </span>
-                    <span className="zam-ep3-chip zam-ep3-chip-btn">
-                      <EpIcon name="layers" size={13} />
-                      <KeyAccessSummary access={key.access} onEdit={() => handleEditKey(key)} />
-                    </span>
-                  </div>
-                  <LiveQuotaUsage apiKey={key} />
+                  <LiveQuotaUsage apiKey={key} onEditModels={() => handleEditKey(key)} />
                 </div>
                 <div className="zam-ep-keyactions zam-ep3-actions">
                   <button

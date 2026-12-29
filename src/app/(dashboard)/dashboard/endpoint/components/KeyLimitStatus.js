@@ -70,7 +70,7 @@ KeyLimitBadge.propTypes = { status: statusShape };
 KeyLimitMeter.propTypes = { status: statusShape };
 
 // xrouter-style Live Quota Usage block on the owner key card.
-export function LiveQuotaUsage({ apiKey }) {
+export function LiveQuotaUsage({ apiKey, onEditModels }) {
   const limit = apiKey.limit || null;
   const usedTokens = apiKey.usage?.tokens || 0;
   const status = apiKey.limitStatus;
@@ -82,25 +82,35 @@ export function LiveQuotaUsage({ apiKey }) {
   const badge = !limit
     ? `∞ Unlimited (${formatLimitAmount("tokens", usedTokens, { unit: false })} used)`
     : status?.blocked ? "Token habis" : `${formatLimitAmount(limit.type, Math.max(0, limit.value - used), { unit: false })} sisa`;
+  const tokensLabel = `Tokens: ${limit ? `${formatLimitAmount(limit.type, used, { unit: false })} / ${formatLimitAmount(limit.type, limit.value, { unit: false })}` : `${formatLimitAmount("tokens", usedTokens, { unit: false })} / Unlimited`}`;
+  const createdLabel = apiKey.createdAt
+    ? `Created ${new Date(apiKey.createdAt).toLocaleDateString()}`
+    : null;
   return (
-    <div className="zam-ep3-quota w-full min-w-0 flex flex-col gap-1.5 pt-1">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="flex items-center gap-1.5 text-text-muted">
-          <span className="size-1.5 rounded-full bg-green-500" /> Live Quota Usage
+    <div className="zam-ep3-quota">
+      <div className="zam-ep3-quota-head">
+        <span className="zam-ep3-quota-label">
+          <span className="size-1.5 shrink-0 rounded-full bg-green-500" /> Live Quota Usage
         </span>
-        <span className="rounded-full border border-border px-2 py-0.5 font-medium text-text-main tabular-nums">{badge}</span>
+        <span className="zam-ep3-quota-badge">{badge}</span>
       </div>
       <div role="progressbar" aria-label="Live quota usage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
         className="h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
         <div className="h-full rounded-full bg-neutral-900 dark:bg-white transition-all" style={{ width: limit ? `${pct}%` : "100%", opacity: limit ? 1 : 0.25 }} />
       </div>
-      <div className="flex flex-wrap gap-1.5 text-[11px]">
-        <span className="max-w-full rounded-full border border-border px-2 py-0.5 text-text-muted tabular-nums">
-          Tokens: {limit ? `${formatLimitAmount(limit.type, used, { unit: false })} / ${formatLimitAmount(limit.type, limit.value, { unit: false })}` : `${formatLimitAmount("tokens", usedTokens, { unit: false })} / Unlimited`}
-        </span>
-        <span className="max-w-full rounded-full border border-border px-2 py-0.5 text-text-muted font-mono break-all">Models: {models}</span>
+      <div className="zam-ep3-quota-chips">
+        <span className="zam-ep3-quota-chip" title={tokensLabel}>{tokensLabel}</span>
+        {createdLabel && <span className="zam-ep3-quota-chip" title={createdLabel}>{createdLabel}</span>}
+        {onEditModels ? (
+          <button type="button" onClick={onEditModels} title={`Models: ${models}`}
+            className="zam-ep3-quota-chip zam-ep3-quota-chip--wide zam-ep3-quota-chip--btn">
+            Models: {models}
+          </button>
+        ) : (
+          <span className="zam-ep3-quota-chip zam-ep3-quota-chip--wide" title={`Models: ${models}`}>Models: {models}</span>
+        )}
       </div>
     </div>
   );
 }
-LiveQuotaUsage.propTypes = { apiKey: PropTypes.object.isRequired };
+LiveQuotaUsage.propTypes = { apiKey: PropTypes.object.isRequired, onEditModels: PropTypes.func };
