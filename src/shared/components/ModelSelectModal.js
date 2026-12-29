@@ -612,7 +612,7 @@ export default function ModelSelectModal({
       </div>)}
       {isMulti && (
         <p className="mb-3 text-xs text-text-muted">
-          {visibleModels.length} {translate("models")} · {addedModelValues.length} {translate("selected")} — tap a provider to expand, tap a model to add/remove.
+          Tap a provider to expand, tap a model to add/remove.
         </p>
       )}
 
@@ -658,32 +658,31 @@ export default function ModelSelectModal({
         </div>
 
         {!closeOnSelect && visibleModels.length > 0 && (
-          <div className="flex items-center justify-between px-1 text-[11px] text-text-muted">
-            <span className="flex items-center gap-1.5">
-              <span>{visibleModels.length} {translate("models")}</span>
-              {addedModelValues.length > 0 && (
-                <span className="text-primary font-medium">({addedModelValues.length} {translate("selected")})</span>
-              )}
+          <div className="flex flex-nowrap items-center justify-between gap-2 px-0.5 text-[11px] text-text-muted" style={{ flexWrap: "nowrap" }}>
+            <span className="shrink-0 whitespace-nowrap" style={{ whiteSpace: "nowrap" }}>
+              {visibleModels.length} {translate("models")} · {addedModelValues.length} {translate("selected")}
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 flex-nowrap items-center gap-1.5" style={{ flexWrap: "nowrap" }}>
               {visibleUnadded.length > 0 && (
                 <button
                   type="button"
                   onClick={handleSelectAllVisible}
-                  className="px-2.5 py-1 rounded-lg whitespace-nowrap text-[11px] font-medium bg-brand-500/10 text-primary hover:bg-brand-500/20 transition-colors cursor-pointer"
+                  className="shrink-0 rounded-lg whitespace-nowrap font-medium bg-brand-500/10 text-primary hover:bg-brand-500/20 transition-colors cursor-pointer"
+                  style={{ padding: "5px 9px", fontSize: "11px", lineHeight: "16px", whiteSpace: "nowrap" }}
                   title="Select all filtered models"
                 >
-                  {translate("Select All")} ({visibleUnadded.length})
+                  Select all ({visibleUnadded.length})
                 </button>
               )}
               {visibleAdded.length > 0 && (
                 <button
                   type="button"
                   onClick={handleDeselectAllVisible}
-                  className="px-2.5 py-1 rounded-lg whitespace-nowrap text-[11px] font-medium bg-border/40 text-text-muted hover:text-text-main hover:bg-border/60 transition-colors cursor-pointer"
+                  className="shrink-0 rounded-lg whitespace-nowrap font-medium bg-border/40 text-text-muted hover:text-text-main hover:bg-border/60 transition-colors cursor-pointer"
+                  style={{ padding: "5px 9px", fontSize: "11px", lineHeight: "16px", whiteSpace: "nowrap" }}
                   title="Deselect all filtered models"
                 >
-                  {translate("Deselect All")} ({visibleAdded.length})
+                  Clear ({visibleAdded.length})
                 </button>
               )}
             </div>
