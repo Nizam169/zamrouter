@@ -4,6 +4,7 @@
 // pre-signed in execute() and stashed on a credentials clone.
 import { DefaultExecutor } from "./default.js";
 import { ensureFreecodeDesktopSession, freecodeApiHeaders, refreshFreecodeToken, FREECODE_INFERENCE_URL } from "../services/freecodeAuth.js";
+import { freecodeUserAgent, freecodeUserAgentSync } from "../services/clientVersions.js";
 
 export class FreecodeExecutor extends DefaultExecutor {
   constructor() {
@@ -14,12 +15,14 @@ export class FreecodeExecutor extends DefaultExecutor {
     // Register this machine to the account first (Desktop does the same);
     // otherwise inference 403s with desktop_client_required.
     await ensureFreecodeDesktopSession(args.credentials, args.log);
+    const userAgent = await freecodeUserAgent();
     const headers = await freecodeApiHeaders(args.credentials, "POST", FREECODE_INFERENCE_URL);
     const credentials = {
       ...args.credentials,
       providerSpecificData: {
         ...(args.credentials?.providerSpecificData || {}),
         _freecodeHeaders: headers,
+        _freecodeUserAgent: userAgent,
       },
     };
     return super.execute({ ...args, credentials });
@@ -31,7 +34,8 @@ export class FreecodeExecutor extends DefaultExecutor {
       "Content-Type": "application/json",
       ...(this.config.headers || {}),
       ...preSigned,
-      // Inference gate (verified 2026-12-28 against a real Desktop
+      // Inference gate (verified 2026-12-28; version gate raised 2026-12-29,
+      // so the engine version is resolved dynamically with pinned fallback):
       // session): the gateway only accepts requests that look like they
       // came through Desktop's bundled opencode engine — its exact
       // User-Agent plus a `ses_freecode_chat_<hex>` conversation id.
@@ -39,7 +43,7 @@ export class FreecodeExecutor extends DefaultExecutor {
       // returns 403 desktop_client_required even for Desktop's own token;
       // attestation/TPM is not required. The relay forwards the engine
       // UA and session id, which is why Desktop itself passes.
-      "User-Agent": "opencode/latest/2.5.1/cli",
+      "User-Agent": credentials?.providerSpecificData?._freecodeUserAgent || freecodeUserAgentSync(),
       "x-freecode-surface": "desktop",
       "x-freecode-desktop-funded-catalog": "1",
       "x-freecode-account-turn": crypto.randomUUID(),

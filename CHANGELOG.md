@@ -1,3 +1,8 @@
+# v0.8.5 (2026-12-29)
+
+- Fixed Freecode `403 desktop_client_required` and FreePi `426 upgrade_required`: both upstreams raised their minimum official-client version (Freecode's bundled opencode engine, FreePi CLI). ZamRouter now resolves the newest published client version dynamically (opencode GitHub release, FreePi changelog/npm; cached 6h, pinned fallback, never downgrades) and sends it on inference, so the gate does not rot again on the next upstream bump. No reconnect needed.
+- Theme, providers, and backend otherwise unchanged from v0.8.4.
+
 # v0.8.4 (2026-12-29)
 
 - Bansos API keys: owner create form now picks allowed models and a one-time token quota (Unlimited or a fixed amount, no reset) like xrouter; key cards show Live Quota Usage bar/badge plus Tokens and Models chips. Exhausted keys are rejected for inference and can no longer log in.

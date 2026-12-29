@@ -34,7 +34,7 @@ export default {
     "baseUrl": "https://api.freepi.ai/v1/chat/completions",
     "format": "openai",
     "headers": {
-      "x-client-version": "0.6.43"
+      "x-client-version": "0.6.46"
     }
   },
   "models": [
