@@ -196,124 +196,106 @@ export default function QuotaTable({
           return (
             <div
               key={`${quota.name}-${quota.index}`}
-              className={`flex items-center gap-2 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${cellPad}`}
+              className={`hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${cellPad} ${compact ? "space-y-1" : "space-y-1.5"}`}
             >
-              {/* Name */}
-              <div className="flex w-36 min-w-0 items-center gap-1.5">
-                <span className="text-[10px] shrink-0">{colors.emoji}</span>
-                <span className={`${nameText} font-medium text-text-primary truncate`}>
-                  {quota.name}
-                </span>
-              </div>
-
-              {/* Progress + used/total */}
-              <div className={`min-w-0 flex-1 ${compact ? "space-y-0.5" : "space-y-1.5"}`}>
-                {!isUnlimited && !isCreditBalance && (
-                <div
-                  role="progressbar"
-                  aria-label={`${quota.name} remaining`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.max(0, Math.min(100, Math.round(quota.remaining)))}
-                  className={`${compact ? "h-1" : "h-1.5"} rounded-full overflow-hidden border ${colors.bgLight} ${
-                    quota.remaining === 0 ? "border-border" : "border-transparent"
-                  }`}
-                >
-                  <div
-                    className={`h-full transition-all duration-300 ${colors.bg}`}
-                    style={{ width: `${Math.min(quota.remaining, 100)}%` }}
-                  />
-                </div>
-                )}
-
-                <div className={`flex items-center justify-between gap-1 min-w-0 ${compact ? "text-[10px]" : "text-xs"}`}>
-                  <span
-                    className="text-text-muted tabular-nums leading-tight"
-                    title={
-                      isUnlimited
-                        ? `${quota.used.toLocaleString()} used · Unlimited`
-                        : isCreditBalance
-                        ? `Credit balance: ${quota.total.toFixed(2)} ${quota.currency || ""}`
-                        : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}`
-                    }
-                  >
-                    {isUnlimited
-                      ? `${quota.used.toLocaleString()} used · Unlimited`
-                      : isCreditBalance
-                      ? `Credit: ${quota.total.toFixed(2)} ${quota.currency || ""}`
-                      : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}${
-                          quota.unit ? ` ${quota.unit}` : ""
-                        }`}
-                  </span>
-                  <span className={`font-medium tabular-nums ${isUnlimited ? "text-green-600 dark:text-green-400" : isCreditBalance ? "text-blue-600 dark:text-blue-400" : colors.text} shrink-0`}>
-                    {isUnlimited ? "Unlimited" : isCreditBalance ? "" : `${quota.remaining}%`}
+              {/* Header: name left, reset + hide right, one straight line */}
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="text-[10px] shrink-0">{colors.emoji}</span>
+                  <span className={`${nameText} font-medium text-text-primary truncate`}>
+                    {quota.name}
                   </span>
                 </div>
-                {quota.tokensToday != null && (
-                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
-                    {Number(quota.tokensToday).toLocaleString()} tokens
-                    {quota.messagesToday != null ? ` · ${Number(quota.messagesToday).toLocaleString()} msg` : ""} today
-                  </div>
-                )}
-                {quota.estRemainingTokens != null ? (
-                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
-                    ≈{new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(quota.estRemainingTokens)} free tokens left (est.)
-                  </div>
-                ) : quota.tokensToday != null && (
-                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
-                    Free tokens left: ≈{quota.remaining}% of daily allowance (cap not reported)
-                  </div>
-                )}
-                {quota.remainingCredits != null && (
-                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
-                    {Number(quota.remainingCredits).toLocaleString()} free credits left
-                    {quota.bonusCredits ? ` · +${Number(quota.bonusCredits).toLocaleString()} bonus` : ""}
-                  </div>
-                )}
-              </div>
-
-              {/* Reset time */}
-              <div className="min-w-0 shrink">
-                {countdown !== "-" || resetDisplay ? (
-                  compact ? (
+                <div className="flex shrink-0 items-center gap-1">
+                  {countdown !== "-" || resetDisplay ? (
                     <div
-                      className={`${resetPrimary} text-text-primary font-medium truncate`}
+                      className={`${resetPrimary} text-text-primary font-medium whitespace-nowrap`}
                       title={resetSecondaryText || ""}
                     >
                       {countdown !== "-" ? countdownLabel : renderResetCell(resetPrimary)}
                     </div>
                   ) : (
-                    <div className="min-w-0 space-y-0.5">
-                      {countdown !== "-" && (
-                        <div className={`${resetPrimary} text-text-primary font-medium truncate`}>
-                          {countdownLabel}
-                        </div>
-                      )}
-                      {resetDisplay && (
-                        <div className={`${resetSecondary} text-text-muted truncate`}>
-                          {renderResetCell(resetSecondary)}
-                        </div>
-                      )}
-                    </div>
-                  )
-                ) : (
-                  <div className={`${resetPrimary} text-text-muted italic`}>N/A</div>
-                )}
+                    <div className={`${resetPrimary} text-text-muted italic whitespace-nowrap`}>N/A</div>
+                  )}
+                  {hasHideAction && (
+                    <button
+                      type="button"
+                      onClick={() => onHideQuota(quota)}
+                      className={`inline-flex shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5 ${compact ? "h-5 w-5" : "h-8 w-8"}`}
+                      title="Hide this quota row"
+                      aria-label={`Hide quota ${quota.name}`}
+                    >
+                      <span className="material-symbols-outlined text-[15px]">
+                        visibility_off
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Hide action */}
-              {hasHideAction && (
-                <button
-                  type="button"
-                  onClick={() => onHideQuota(quota)}
-                  className={`inline-flex shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-black/5 hover:text-text-primary dark:hover:bg-white/5 ${compact ? "h-5 w-5" : "h-8 w-8"}`}
-                  title="Hide this quota row"
-                  aria-label={`Hide quota ${quota.name}`}
+              {/* Progress bar, full width */}
+              {!isUnlimited && !isCreditBalance && (
+              <div
+                role="progressbar"
+                aria-label={`${quota.name} remaining`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.max(0, Math.min(100, Math.round(quota.remaining)))}
+                className={`${compact ? "h-1" : "h-1.5"} w-full rounded-full overflow-hidden border ${colors.bgLight} ${
+                  quota.remaining === 0 ? "border-border" : "border-transparent"
+                }`}
+              >
+                <div
+                  className={`h-full transition-all duration-300 ${colors.bg}`}
+                  style={{ width: `${Math.min(quota.remaining, 100)}%` }}
+                />
+              </div>
+              )}
+
+              {/* Used/total left, remaining % right */}
+              <div className={`flex items-center justify-between gap-2 min-w-0 ${compact ? "text-[10px]" : "text-xs"}`}>
+                <span
+                  className="text-text-muted tabular-nums whitespace-nowrap"
+                  title={
+                    isUnlimited
+                      ? `${quota.used.toLocaleString()} used · Unlimited`
+                      : isCreditBalance
+                      ? `Credit balance: ${quota.total.toFixed(2)} ${quota.currency || ""}`
+                      : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}`
+                  }
                 >
-                  <span className="material-symbols-outlined text-[15px]">
-                    visibility_off
+                  {isUnlimited
+                    ? `${quota.used.toLocaleString()} used · Unlimited`
+                    : isCreditBalance
+                    ? `Credit: ${quota.total.toFixed(2)} ${quota.currency || ""}`
+                    : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}${
+                        quota.unit ? ` ${quota.unit}` : ""
+                      }`}
+                </span>
+                <span className={`font-medium tabular-nums whitespace-nowrap ${isUnlimited ? "text-green-600 dark:text-green-400" : isCreditBalance ? "text-blue-600 dark:text-blue-400" : colors.text} shrink-0`}>
+                  {isUnlimited ? "Unlimited" : isCreditBalance ? "" : `${quota.remaining}%`}
+                </span>
+              </div>
+
+              {/* Detail lines, full width, one line each */}
+              {quota.tokensToday != null && (
+                <div className={`flex items-center justify-between gap-2 text-text-muted tabular-nums whitespace-nowrap ${compact ? "text-[10px]" : "text-xs"}`}>
+                  <span>
+                    {Number(quota.tokensToday).toLocaleString()} tokens
+                    {quota.messagesToday != null ? ` · ${Number(quota.messagesToday).toLocaleString()} msg` : ""} today
                   </span>
-                </button>
+                  {quota.estRemainingTokens != null ? (
+                    <span>≈{new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(quota.estRemainingTokens)} free left (est.)</span>
+                  ) : (
+                    <span>≈{quota.remaining}% free left (cap n/a)</span>
+                  )}
+                </div>
+              )}
+              {quota.remainingCredits != null && (
+                <div className={`flex items-center justify-between gap-2 text-text-muted tabular-nums whitespace-nowrap ${compact ? "text-[10px]" : "text-xs"}`}>
+                  <span>{Number(quota.remainingCredits).toLocaleString()} free credits left</span>
+                  {quota.bonusCredits ? <span>+{Number(quota.bonusCredits).toLocaleString()} bonus</span> : null}
+                </div>
               )}
             </div>
           );
