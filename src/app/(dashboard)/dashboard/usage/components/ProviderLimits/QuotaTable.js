@@ -228,7 +228,7 @@ export default function QuotaTable({
 
                 <div className={`flex items-center justify-between gap-1 min-w-0 ${compact ? "text-[10px]" : "text-xs"}`}>
                   <span
-                    className="text-text-muted tabular-nums truncate"
+                    className="text-text-muted tabular-nums leading-tight"
                     title={
                       isUnlimited
                         ? `${quota.used.toLocaleString()} used · Unlimited`
@@ -249,6 +249,27 @@ export default function QuotaTable({
                     {isUnlimited ? "Unlimited" : isCreditBalance ? "" : `${quota.remaining}%`}
                   </span>
                 </div>
+                {quota.tokensToday != null && (
+                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
+                    {Number(quota.tokensToday).toLocaleString()} tokens
+                    {quota.messagesToday != null ? ` · ${Number(quota.messagesToday).toLocaleString()} msg` : ""} today
+                  </div>
+                )}
+                {quota.estRemainingTokens != null ? (
+                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
+                    ≈{new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(quota.estRemainingTokens)} free tokens left (est.)
+                  </div>
+                ) : quota.tokensToday != null && (
+                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
+                    Free tokens left: ≈{quota.remaining}% of daily allowance (cap not reported)
+                  </div>
+                )}
+                {quota.remainingCredits != null && (
+                  <div className={`text-text-muted tabular-nums leading-tight ${compact ? "text-[10px]" : "text-xs"}`}>
+                    {Number(quota.remainingCredits).toLocaleString()} free credits left
+                    {quota.bonusCredits ? ` · +${Number(quota.bonusCredits).toLocaleString()} bonus` : ""}
+                  </div>
+                )}
               </div>
 
               {/* Reset time */}

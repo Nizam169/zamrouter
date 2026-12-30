@@ -28,6 +28,8 @@ export async function getFreePiUsage(c) {
         remainingPercentage: total ? Math.round((rem / total) * 100) : 0,
         resetAt: e.refill_at || e.reset_at || e.resets_at || null,
         unlimited: false,
+        remainingCredits: rem,
+        bonusCredits: Number(e.bonus_wallet_credits ?? e.bonus_credits) || 0,
       },
     },
   };
@@ -222,24 +224,35 @@ export async function getFreecodeUsage(c) {
     }
     throw new Error(`Freecode usage error: ${status}`);
   }
-  const today = data?.today || data?.usage?.today || data || {};
+  const usage = data?.usage || data || {};
+  const today = usage.today || data?.today || {};
   const usedRatio = typeof today.usedRatio === "number" ? today.usedRatio
     : typeof today.used_ratio === "number" ? today.used_ratio : null;
   if (usedRatio === null) {
     return { plan: "Freecode", message: "Daily allowance active (no cap reported)." };
   }
-  const usedPct = Math.min(100, Math.max(0, Math.round(usedRatio * 100)));
+  const usedPct = Math.min(100, Math.max(0, Math.round(usedRatio * 10000) / 100));
+  const days = Array.isArray(usage.activity?.days) ? usage.activity.days : [];
+  const tokensToday = days.reduce((sum, d) => sum + (Number(d?.tokens) || 0), 0);
+  const totalTokens = Number(usage.totals?.tokens);
+  const messagesToday = Number(usage.totals?.messages);
   return {
     plan: "Freecode",
     quotas: {
       "Daily allowance": {
         used: usedPct,
         total: 100,
-        remaining: 100 - usedPct,
         remainingPercentage: 100 - usedPct,
         resetAt: today.resetAt || today.resetsAt || today.reset_at || null,
         unit: "%",
         unlimited: false,
+        tokensToday: days.length ? tokensToday : (Number.isFinite(totalTokens) ? totalTokens : null),
+        messagesToday: Number.isFinite(messagesToday) ? messagesToday : null,
+        // Freecode never reports the cap (official UI is % only), so this is
+        // an estimate from used tokens / usedRatio, labelled approx in UI.
+        estTotalTokens: tokensToday > 0 && usedRatio > 0 ? Math.round(tokensToday / usedRatio) : null,
+        estRemainingTokens: tokensToday > 0 && usedRatio > 0
+          ? Math.max(0, Math.round(tokensToday / usedRatio) - tokensToday) : null,
       },
     },
   };

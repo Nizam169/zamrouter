@@ -889,6 +889,44 @@ export function parseQuotaData(provider, data) {
         }
         break;
 
+      case "freepi":
+        if (data.quotas) {
+          Object.entries(data.quotas).forEach(([name, quota]) => {
+            normalizedQuotas.push({
+              name,
+              used: quota.used || 0,
+              total: quota.total || 0,
+              remainingPercentage: quota.remainingPercentage,
+              resetAt: quota.resetAt || null,
+              unlimited: quota.unlimited,
+              remainingCredits: quota.remainingCredits ?? null,
+              bonusCredits: quota.bonusCredits ?? null,
+            });
+          });
+        }
+        break;
+
+      case "freecode":
+        // Daily allowance % plus real token/message counts for today.
+        if (data.quotas) {
+          Object.entries(data.quotas).forEach(([name, quota]) => {
+            normalizedQuotas.push({
+              name,
+              used: quota.used || 0,
+              total: quota.total || 0,
+              remainingPercentage: quota.remainingPercentage,
+              resetAt: quota.resetAt || null,
+              unit: quota.unit,
+              unlimited: quota.unlimited,
+              tokensToday: quota.tokensToday ?? null,
+              messagesToday: quota.messagesToday ?? null,
+              estTotalTokens: quota.estTotalTokens ?? null,
+              estRemainingTokens: quota.estRemainingTokens ?? null,
+            });
+          });
+        }
+        break;
+
       default:
         // Generic fallback for unknown providers
         if (data.quotas) {
