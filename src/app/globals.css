@@ -2326,3 +2326,26 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 .zam-endpoint.zam-ep2 .zam-ep3-code{font-size:11.5px!important}
 .zam-endpoint.zam-ep2 .zam-ep3-req-sub{font-size:11.5px!important}
 }
+
+/* Squash & Bounce toggle (v0.8.5): knob squashes flat mid-travel, overshoots
+   past its rest spot, then settles. --zam-toggle-from/to set inline per size.
+   Vertical center is locked: knob sits at top:50% and EVERY keyframe carries
+   translateY(-50%) in the same transform as translateX+scale, with
+   transform-origin:center — scaling only deforms around the locked center,
+   never shifts the knob up/down and never touches layout. */
+@keyframes zam-squash {
+  0% { transform: translate3d(var(--zam-toggle-from), -50%, 0) scale(1, 1); }
+  38% { transform: translate3d(calc((var(--zam-toggle-from) + var(--zam-toggle-to)) / 2), -50%, 0) scale(1.3, 0.78); }
+  64% { transform: translate3d(calc(var(--zam-toggle-to) + (var(--zam-toggle-to) - var(--zam-toggle-from)) * 0.08), -50%, 0) scale(0.9, 1.1); }
+  82% { transform: translate3d(var(--zam-toggle-to), -50%, 0) scale(1.05, 0.95); }
+  93% { transform: translate3d(var(--zam-toggle-to), -50%, 0) scale(0.98, 1.02); }
+  100% { transform: translate3d(var(--zam-toggle-to), -50%, 0) scale(1, 1); }
+}
+.zam-squash-on, .zam-squash-off {
+  transform-origin: center;
+  animation: zam-squash 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zam-squash-on, .zam-squash-off { animation: none; }
+}
