@@ -20,9 +20,9 @@ export default function Toggle({
   className,
 }) {
   const sizes = {
-    sm: { track: "w-8 h-4", thumb: "size-3", off: 2, on: 16, check: 8 },
-    md: { track: "w-11 h-6", thumb: "size-5", off: 2, on: 20, check: 12 },
-    lg: { track: "w-14 h-7", thumb: "size-6", off: 2, on: 28, check: 14 },
+    sm: { track: "w-8 h-4", thumb: "size-3", off: 2, on: 16, check: 9 },
+    md: { track: "w-11 h-6", thumb: "size-5", off: 2, on: 20, check: 13 },
+    lg: { track: "w-14 h-7", thumb: "size-6", off: 2, on: 28, check: 15 },
   };
   const s = sizes[size] || sizes.md;
 
@@ -88,14 +88,14 @@ export default function Toggle({
             fill="none"
             aria-hidden="true"
             className={cn(
-              "block origin-center text-neutral-900 transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]",
+              "block origin-center text-neutral-900 dark:text-white transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]",
               checked ? "scale-100 opacity-100 delay-100" : "scale-50 opacity-0"
             )}
           >
             <path
               d="M5 12.5l4.5 4.5L19 7.5"
               stroke="currentColor"
-              strokeWidth="3.2"
+              strokeWidth="3.6"
               strokeLinecap="round"
               strokeLinejoin="round"
             />

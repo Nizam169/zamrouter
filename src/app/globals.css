@@ -1462,6 +1462,9 @@ button[role="switch"][aria-checked="true"]{background-color:#171717!important;bo
 button[role="switch"][aria-checked="true"]>span{background-color:#ffffff!important;box-shadow:0 1px 2px #00000026}
 button[role="switch"][aria-checked="false"]{background-color:#eaeaea!important;border-color:#d4d4d4}
 button[role="switch"][aria-checked="false"]>span{background-color:#ffffff!important;box-shadow:0 1px 2px #00000026}
+/* Check di knob ON harus kontras lawan warna knob: knob hitam (dark) -> check putih; knob putih (light) -> check hitam */
+.dark button[role="switch"][aria-checked="true"]>span>svg{color:#ffffff!important}
+button[role="switch"][aria-checked="true"]>span>svg{color:#171717}
 .dark button[role="switch"]:focus-visible{outline:2px solid #fafafa;outline-offset:2px}
 button[role="switch"]:focus-visible{outline:2px solid #171717;outline-offset:2px}
 button[role="switch"]:disabled{opacity:.5;cursor:not-allowed}
