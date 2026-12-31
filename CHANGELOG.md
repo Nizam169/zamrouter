@@ -1,6 +1,6 @@
 # v0.8.5 (2026-12-29)
 
-- Added Agentastic provider (free models only: particle, code-free, free) with dashboard OAuth connect (paste one-time code), official logo, training-data warning, Responses API executor, and token refresh.
+- Added Agentastic provider (free models only: particle, code-free, free) with dashboard OAuth connect (paste one-time code), official logo, training-data warning, Responses API executor, and token refresh. Free-coding models (particle/code-free) also send the conversation/turn identifiers the gateway requires (`thread-id` header + `client_metadata.turn_id`, explicit input array), fixing their 400 "Free coding requires a conversation and turn identifier."
 
 - Fixed FreePi `426 upgrade_required`: upstream raised its minimum CLI version. ZamRouter now resolves the newest published FreePi client version dynamically (changelog/npm; cached 6h, pinned fallback, never downgrades) and sends it on inference.
 - Fixed Freecode `403 desktop_client_required`: the gateway now also requires the Desktop inference-progress protocol — both `x-freecode-resumable: 1` and `x-freecode-inference-progress: 1` headers (either alone still 403s), with the response wrapped in `application/vnd.freecode.inference-progress` frames that ZamRouter unwraps back to the plain Anthropic JSON/SSE. Desktop identity version is resolved dynamically from the official APT repo (cached 6h, pinned fallback). No reconnect needed.

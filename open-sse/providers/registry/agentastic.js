@@ -27,6 +27,7 @@ export default {
   "transport": {
     "baseUrl": "https://api.agentastic.ai/v1/responses",
     "format": "openai-responses",
+    "forceStream": true,
     "headers": { "x-agentastic-protocol-version": "3" }
   },
   "models": [

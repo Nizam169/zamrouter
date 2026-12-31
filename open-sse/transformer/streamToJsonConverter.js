@@ -14,15 +14,19 @@ function processSSEMessage(msg, state) {
 
   const eventMatch = msg.match(/^event:\s*(.+)$/m);
   const dataMatch = msg.match(/^data:\s*(.+)$/m);
-  if (!eventMatch || !dataMatch) return;
+  if (!dataMatch) return;
 
-  const eventType = eventMatch[1].trim();
   const dataStr = dataMatch[1].trim();
   if (dataStr === "[DONE]") return;
 
   let parsed;
   try { parsed = JSON.parse(dataStr); }
   catch { return; }
+
+  // Some Responses gateways (e.g. Agentastic) send data-only SSE frames with
+  // the event type inside the JSON payload and no `event:` line.
+  const eventType = eventMatch ? eventMatch[1].trim() : parsed.type;
+  if (!eventType) return;
 
   if (eventType === "response.created") {
     state.responseId = parsed.response?.id || state.responseId;
