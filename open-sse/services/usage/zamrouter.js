@@ -263,7 +263,6 @@ export async function getFreecodeUsage(c) {
 // signed-in accounts), so the row is unlimited with real usage numbers.
 export async function getAgentasticUsage(c) {
   if (!c.accessToken) return { plan: "Agentastic", message: "No Agentastic token available" };
-  const warning = "Particle-1 free, no daily cap (rate/concurrency limits apply). Prompts may be used for training.";
   try {
     const res = await fetch("https://api.agentastic.ai/v1/usage?days=30", {
       headers: { Authorization: `Bearer ${c.accessToken}`, Accept: "application/json" },
@@ -271,7 +270,7 @@ export async function getAgentasticUsage(c) {
     if (res.status === 401 || res.status === 403) {
       return { plan: "Agentastic Free", message: "Agentastic session expired. Reconnect the provider." };
     }
-    if (!res.ok) return { plan: "Agentastic Free", message: warning };
+    if (!res.ok) return { plan: "Agentastic Free", message: "Agentastic usage unavailable." };
     const e = await res.json().catch(() => ({}));
     const tokens = Number(e.total_tokens_used) || 0;
     const requests = Number(e.total_requests) || 0;
@@ -284,13 +283,11 @@ export async function getAgentasticUsage(c) {
       total: 0,
       unlimited: true,
       showFullBar: true,
-      neutralBar: true,
       emptyMessage: "\u221e Unlimited",
       ...extra,
     });
     return {
       plan: "Agentastic Free",
-      message: warning,
       quotas: {
         "Requests (30d)": row({
           used: requests,
@@ -307,6 +304,6 @@ export async function getAgentasticUsage(c) {
       },
     };
   } catch {
-    return { plan: "Agentastic Free", message: warning };
+    return { plan: "Agentastic Free", message: "Agentastic usage unavailable." };
   }
 }
