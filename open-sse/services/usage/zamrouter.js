@@ -257,3 +257,8 @@ export async function getFreecodeUsage(c) {
     },
   };
 }
+
+export async function getAgentasticUsage(c) {
+  if (!c.accessToken) return { plan: "Agentastic", message: "No Agentastic token available" };
+  return { plan: "Agentastic Free", message: "Particle-1 free, no daily cap reported (rate/concurrency limits apply). Prompts may be used for training." };
+}

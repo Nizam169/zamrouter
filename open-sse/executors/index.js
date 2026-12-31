@@ -43,6 +43,7 @@ import { MistralExecutor } from "./mistral.js";
 import { FreecodeExecutor } from "./freecode.js";
 import { RiverPilotExecutor } from "./riverpilot.js";
 import { FreepiExecutor } from "./freepi.js";
+import { AgentasticExecutor } from "./agentastic.js";
 
 const executors = {
   antigravity: new AntigravityExecutor(),
@@ -96,6 +97,7 @@ const executors = {
   freecode: new FreecodeExecutor(),
   riverpilot: new RiverPilotExecutor(),
   freepi: new FreepiExecutor(),
+  agentastic: new AgentasticExecutor(),
   bedrock: new BedrockExecutor(),
   br: new BedrockExecutor(), // Alias for bedrock
   // Second Bedrock entry for xAI's Grok, which speaks OpenAI Chat Completions rather than the

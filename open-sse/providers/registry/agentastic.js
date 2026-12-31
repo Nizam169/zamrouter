@@ -1,0 +1,37 @@
+// ZamRouter custom provider: Agentastic (free Particle-1 models).
+// OAuth connect in dashboard; upstream model ids are agentastic:<name>,
+// exposed here without prefix via upstreamModelId.
+export default {
+  "id": "agentastic",
+  "priority": 155,
+  "alias": "ag",
+  "uiAlias": "ag",
+  "display": {
+    "name": "Agentastic",
+    "icon": "sparkles",
+    "color": "#111111",
+    "textIcon": "AG",
+    "website": "https://www.agentastic.dev",
+    "notice": {
+      "text": "Free Particle-1 models from Agentastic. Connect with OAuth: open the sign-in URL, sign in, then paste the one-time code (agentastic:...) back here. Warning: Particle-1 may retain prompts/code for training (ZDR off).",
+      "apiKeyUrl": "https://agentastic.com/signup"
+    }
+  },
+  "category": "oauth",
+  "authType": "oauth",
+  "authModes": ["oauth"],
+  "hasOAuth": true,
+  "hasFree": true,
+  "serviceKinds": ["llm"],
+  "features": { "usage": true, "usageApikey": true },
+  "transport": {
+    "baseUrl": "https://api.agentastic.ai/v1/responses",
+    "format": "openai-responses",
+    "headers": { "x-agentastic-protocol-version": "3" }
+  },
+  "models": [
+    { "id": "particle", "name": "Particle 1 (free)", "upstreamModelId": "agentastic:particle" },
+    { "id": "code-free", "name": "Code Free (Particle-1)", "upstreamModelId": "agentastic:code-free" },
+    { "id": "free", "name": "Free (Agentastic)", "upstreamModelId": "agentastic:free" }
+  ]
+};

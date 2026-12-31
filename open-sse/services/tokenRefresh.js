@@ -26,6 +26,7 @@ import {
 } from "./tokenRefresh/providers.js";
 import { refreshGoogleAiPlanToken } from "./googleAiPlanAuth.js";
 import { refreshFreecodeToken } from "./freecodeAuth.js";
+import { refreshAgentasticToken } from "./agentasticAuth.js";
 
 // Re-export all provider refresh functions (preserves public API for all consumers)
 export {
@@ -180,6 +181,7 @@ const REFRESH_HANDLERS = {
   "opencode-zen": (c, log) => refreshOpencodeToken(c.refreshToken, log),
   adcode: (c, log) => refreshAdcodeToken(c.refreshToken, log),
   freecode: (c, log) => refreshFreecodeToken(c, log),
+  agentastic: (c, log) => refreshAgentasticToken(c, log),
   vertex: vertexRefreshHandler,
   "vertex-partner": vertexRefreshHandler
 };
