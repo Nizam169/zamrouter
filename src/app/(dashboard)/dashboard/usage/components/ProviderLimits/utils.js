@@ -927,6 +927,27 @@ export function parseQuotaData(provider, data) {
         }
         break;
 
+      case "agentastic":
+        // Free account: real 30d token/request counts, no cap reported.
+        if (data.quotas) {
+          Object.entries(data.quotas).forEach(([name, quota]) => {
+            normalizedQuotas.push({
+              name,
+              used: quota.used || 0,
+              total: quota.total || 0,
+              unit: quota.unit,
+              unlimited: quota.unlimited,
+              showFullBar: quota.showFullBar === true,
+              neutralBar: quota.neutralBar === true,
+              usedDisplay: quota.usedDisplay || null,
+              emptyMessage: quota.emptyMessage || null,
+              detailLeft: quota.detailLeft || null,
+              detailRight: quota.detailRight || null,
+            });
+          });
+        }
+        break;
+
       default:
         // Generic fallback for unknown providers
         if (data.quotas) {

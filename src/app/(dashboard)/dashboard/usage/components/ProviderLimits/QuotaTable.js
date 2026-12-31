@@ -151,6 +151,10 @@ export default function QuotaTable({
           const isCreditBalance = quota.isCreditBalance === true;
           const colors = isCreditBalance
             ? { text: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500", bgLight: "bg-blue-500/10", emoji: "💰" }
+            : isUnlimited && quota.neutralBar
+            ? { text: "text-text-primary", bg: "bg-neutral-900 dark:bg-white", bgLight: "bg-black/5 dark:bg-white/10", emoji: "\u26aa" }
+            : isUnlimited
+            ? getColorClasses(100)
             : getColorClasses(quota.colorPercentage ?? quota.remaining);
           // Qoder flags open-ended plans with `neverExpires` (its API reports a
           // year-9999 sentinel). Return "-"/"Never expires" rather than an empty
@@ -233,21 +237,21 @@ export default function QuotaTable({
                 </div>
               </div>
 
-              {/* Progress bar, full width */}
-              {!isUnlimited && !isCreditBalance && (
+              {/* Progress bar, full width (unlimited rows opt in via showFullBar) */}
+              {(!isUnlimited || quota.showFullBar) && !isCreditBalance && (
               <div
                 role="progressbar"
                 aria-label={`${quota.name} remaining`}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={Math.max(0, Math.min(100, Math.round(quota.remaining)))}
+                aria-valuenow={isUnlimited ? 100 : Math.max(0, Math.min(100, Math.round(quota.remaining)))}
                 className={`${compact ? "h-1" : "h-1.5"} w-full rounded-full overflow-hidden border ${colors.bgLight} ${
-                  quota.remaining === 0 ? "border-border" : "border-transparent"
+                  !isUnlimited && quota.remaining === 0 ? "border-border" : "border-transparent"
                 }`}
               >
                 <div
                   className={`h-full transition-all duration-300 ${colors.bg}`}
-                  style={{ width: `${Math.min(quota.remaining, 100)}%` }}
+                  style={{ width: `${isUnlimited ? 100 : Math.min(quota.remaining, 100)}%` }}
                 />
               </div>
               )}
@@ -265,14 +269,14 @@ export default function QuotaTable({
                   }
                 >
                   {isUnlimited
-                    ? `${quota.used.toLocaleString()} used · Unlimited`
+                    ? `${quota.usedDisplay || quota.used.toLocaleString()}${quota.unit ? ` ${quota.unit}` : ""} used · Unlimited`
                     : isCreditBalance
                     ? `Credit: ${quota.total.toFixed(2)} ${quota.currency || ""}`
                     : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}${
                         quota.unit ? ` ${quota.unit}` : ""
                       }`}
                 </span>
-                <span className={`font-medium tabular-nums whitespace-nowrap ${isUnlimited ? "text-green-600 dark:text-green-400" : isCreditBalance ? "text-blue-600 dark:text-blue-400" : colors.text} shrink-0`}>
+                <span className={`font-medium tabular-nums whitespace-nowrap ${isUnlimited ? (quota.neutralBar ? "text-text-primary" : "text-green-600 dark:text-green-400") : isCreditBalance ? "text-blue-600 dark:text-blue-400" : colors.text} shrink-0`}>
                   {isUnlimited ? "Unlimited" : isCreditBalance ? "" : `${quota.remaining}%`}
                 </span>
               </div>
@@ -289,6 +293,12 @@ export default function QuotaTable({
                   ) : (
                     <span>≈{quota.remaining}% free left (cap n/a)</span>
                   )}
+                </div>
+              )}
+              {quota.detailLeft && (
+                <div className={`flex items-center justify-between gap-2 text-text-muted tabular-nums whitespace-nowrap ${compact ? "text-[10px]" : "text-xs"}`}>
+                  <span>{quota.detailLeft}</span>
+                  {quota.detailRight ? <span>{quota.detailRight}</span> : null}
                 </div>
               )}
               {quota.remainingCredits != null && (
