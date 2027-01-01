@@ -38,7 +38,6 @@ import WindsurfExecutor from "./windsurf.js";
 import { DefaultExecutor } from "./default.js";
 import { ClaudeExecutor } from "./claude.js";
 import { MinimaxCodeExecutor } from "./minimax-code.js";
-import { DevinCliExecutor } from "./devin-cli.js";
 import { MistralExecutor } from "./mistral.js";
 import { FreecodeExecutor } from "./freecode.js";
 import { RiverPilotExecutor } from "./riverpilot.js";
@@ -92,7 +91,6 @@ const executors = {
   windsurf: new WindsurfExecutor(),
   "minimax-code": new MinimaxCodeExecutor("minimax-code"),
   "minimax-code-global": new MinimaxCodeExecutor("minimax-code-global"),
-  "devin-cli": new DevinCliExecutor(),
   mistral: new MistralExecutor(),
   freecode: new FreecodeExecutor(),
   riverpilot: new RiverPilotExecutor(),
@@ -156,6 +154,5 @@ export { CodeBuddyIntlExecutor } from "./codebuddy-intl.js";
 export { default as TraeExecutor } from "./trae.js";
 export { default as ZedExecutor } from "./zed.js";
 export { default as WindsurfExecutor } from "./windsurf.js";
-export { DevinCliExecutor } from "./devin-cli.js";
 export { MistralExecutor } from "./mistral.js";
 export { FreepiExecutor } from "./freepi.js";
