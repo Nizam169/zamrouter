@@ -135,6 +135,26 @@ export default function QuotaTable({
   const sortLabel = "Sorted by account remaining";
   const hasHideAction = typeof onHideQuota === "function";
 
+  // Q Ring Mono: one big ring per provider card. Unlimited-only cards show
+  // a full soft-green ring with \u221e; finite cards show the lowest
+  // remaining percentage (the tightest quota) in the ring centre.
+  const finiteQuotas = normalizedQuotas.filter(
+    (q) => q.unlimited !== true && q.isCreditBalance !== true,
+  );
+  const ringUnlimited = finiteQuotas.length === 0;
+  const ringRemaining = ringUnlimited
+    ? 100
+    : Math.max(0, Math.min(100, Math.min(...finiteQuotas.map((q) => q.remaining))));
+  const ringLabel = ringUnlimited
+    ? "\u221e"
+    : `${Number.isInteger(ringRemaining) ? ringRemaining : ringRemaining.toFixed(1)}%`;
+  const ringStrokeClass = ringUnlimited || ringRemaining > 70
+    ? "text-green-500 dark:text-green-400"
+    : ringRemaining >= 30
+    ? "text-yellow-500 dark:text-yellow-400"
+    : "text-red-500 dark:text-red-400";
+  const ringCircumference = 2 * Math.PI * 38;
+
   return (
     <div className="space-y-2">
       {showSortLabel && (
@@ -145,7 +165,32 @@ export default function QuotaTable({
         </div>
       )}
 
-      <div className="space-y-px">
+      <div className="flex items-center gap-3">
+        <div
+          className="relative shrink-0 self-center"
+          role="img"
+          aria-label={ringUnlimited ? "Unlimited quota" : `${ringLabel} quota remaining`}
+        >
+          <svg width="88" height="88" viewBox="0 0 88 88" className="-rotate-90">
+            <circle cx="44" cy="44" r="38" fill="none" strokeWidth="7" className="stroke-black/10 dark:stroke-white/10" />
+            <circle
+              cx="44" cy="44" r="38" fill="none" strokeWidth="7" strokeLinecap="round"
+              stroke="currentColor"
+              className={`${ringStrokeClass} transition-all duration-500`}
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringCircumference * (1 - ringRemaining / 100)}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className={`font-semibold leading-none tabular-nums text-text-primary ${ringUnlimited ? "text-[28px]" : "text-[17px]"}`}>
+              {ringLabel}
+            </span>
+            <span className="mt-1 text-[8px] font-medium uppercase tracking-normal text-text-muted">
+              {ringUnlimited ? "Unlimited" : "left"}
+            </span>
+          </div>
+        </div>
+      <div className="min-w-0 flex-1 space-y-px">
         {currentPageRows.map((quota) => {
           const isUnlimited = quota.unlimited === true;
           const isCreditBalance = quota.isCreditBalance === true;
@@ -259,7 +304,7 @@ export default function QuotaTable({
               {/* Used/total left, remaining % right */}
               <div className={`flex items-center justify-between gap-2 min-w-0 ${compact ? "text-[10px]" : "text-xs"}`}>
                 <span
-                  className="text-text-muted tabular-nums whitespace-nowrap"
+                  className="min-w-0 truncate text-text-muted tabular-nums whitespace-nowrap"
                   title={
                     isUnlimited
                       ? `${quota.used.toLocaleString()} used · Unlimited`
@@ -310,6 +355,7 @@ export default function QuotaTable({
             </div>
           );
         })}
+      </div>
       </div>
 
       {totalPages > 1 && (
