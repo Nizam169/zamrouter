@@ -44,7 +44,8 @@ export default {
   "models": [
     {
       "id": "free",
-      "name": "DeepSeek 4.1 Flash (Freecode)"
+      "name": "DeepSeek 4.1 Flash (Freecode)",
+      "isFree": true
     },
     {
       "id": "muse-ember",

@@ -5,6 +5,8 @@ import PropTypes from "prop-types";
 import Modal from "./Modal";
 import ProviderIcon from "./ProviderIcon";
 import CapacityBadges from "./CapacityBadges";
+import FreeBadge from "./FreeBadge";
+import { isFreeModel } from "@/shared/utils/freeModel";
 import { useModelCaps } from "@/shared/hooks/useModelCaps";
 import { getModelsByProviderId, getModelKind } from "@/shared/constants/models";
 import { OAUTH_PROVIDERS, APIKEY_PROVIDERS, FREE_PROVIDERS, FREE_TIER_PROVIDERS, AI_PROVIDERS, isOpenAICompatibleProvider, isAnthropicCompatibleProvider, getProviderAlias } from "@/shared/constants/providers";
@@ -327,7 +329,7 @@ export default function ModelSelectModal({
             ...registeredTyped,
             ...getModelsByProviderId(providerId)
             .filter((m) => getModelKind(m) === kindFilter)
-            .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m) }))
+            .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m), isFree: m.isFree, pricing: m.pricing, upstreamModelId: m.upstreamModelId }))
             .filter((m) => !registeredTyped.some((registered) => registered.value === m.value)),
           ];
           // Fallback: provider-as-model when no hardcoded models match (tts/image/webFetch only)
@@ -341,7 +343,7 @@ export default function ModelSelectModal({
           const seen = new Set([...aliasModels, ...registeredLlms].map((m) => m.value));
           const hardcoded = getModelsByProviderId(providerId)
             .filter((m) => !getModelKind(m) || getModelKind(m) === "llm")
-            .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m) }))
+            .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m), isFree: m.isFree, pricing: m.pricing, upstreamModelId: m.upstreamModelId }))
             .filter((m) => !seen.has(m.value));
           combined = [...registeredLlms, ...aliasModels.filter((m) => !registeredLlms.some((registered) => registered.value === m.value)), ...hardcoded];
         }
@@ -831,6 +833,7 @@ export default function ModelSelectModal({
                       <span className="material-symbols-outlined leading-none" style={{ fontSize: "13px" }}>check</span>
                     </span>
                     <span className="flex-1 min-w-0 truncate">{model.name}</span>
+                    {!isPlaceholder && isFreeModel(providerId, model) && <FreeBadge />}
                     {model.isCustom && <span className="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[9px] font-medium text-text-muted">custom</span>}
                     <span className="flex w-10 shrink-0 items-center justify-end">
                       <CapacityBadges caps={getCaps(model.value)} size={15} />
@@ -868,11 +871,13 @@ export default function ModelSelectModal({
                         <>
                           {model.name}
                           <span className="text-[9px] opacity-60 font-normal">custom</span>
+                          {isFreeModel(providerId, model) && <FreeBadge />}
                           <CapacityBadges caps={getCaps(model.value)} />
                         </>
                       ) : (
                         <>
                           {model.name}
+                          {isFreeModel(providerId, model) && <FreeBadge />}
                           <CapacityBadges caps={getCaps(model.value)} />
                         </>
                       )}

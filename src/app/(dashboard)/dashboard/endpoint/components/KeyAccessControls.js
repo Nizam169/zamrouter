@@ -5,7 +5,8 @@ import EpIcon from "./EpIcon";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
-import { Button, ModelSelectModal, SegmentedControl } from "@/shared/components";
+import { Button, FreeBadge, ModelSelectModal, SegmentedControl } from "@/shared/components";
+import { isFreeModelValue } from "@/shared/utils/freeModel";
 import { updateSelection } from "./keyAccessDraft";
 import styles from "./KeyEditor.module.css";
 
@@ -73,6 +74,7 @@ export default function KeyAccessControls({ access, onChange, pickerOpen, setPic
           {access.allow.map((entry) => (
             <span key={entry} className="flex max-w-full items-center gap-1 rounded-xl bg-brand-500/10 pl-2.5 font-mono text-xs text-text-main">
               <span className="break-all">{entry}</span>
+              {isFreeModelValue(entry) && <FreeBadge />}
               <button
                 type="button"
                 onClick={() => select([{ value: entry }], false)}

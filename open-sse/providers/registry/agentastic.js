@@ -31,13 +31,13 @@ export default {
     "headers": { "x-agentastic-protocol-version": "3" }
   },
   "models": [
-    { "id": "particle", "name": "Particle 1 (free)", "upstreamModelId": "agentastic:particle" },
-    { "id": "code-free", "name": "Code Free (Particle-1)", "upstreamModelId": "agentastic:code-free" },
-    { "id": "free", "name": "Free (Agentastic)", "upstreamModelId": "agentastic:free" },
-    { "id": "fast", "name": "Fast (Agentastic)", "upstreamModelId": "agentastic:fast" },
-    { "id": "flash-lite", "name": "Gemini 3.5 Flash-Lite (Agentastic)", "upstreamModelId": "agentastic:flash-lite" },
-    { "id": "muse-ember", "name": "Muse Ember (Agentastic)", "upstreamModelId": "agentastic:muse-ember" },
-    { "id": "gpt-luna", "name": "GPT-6 Luna (Agentastic)", "upstreamModelId": "agentastic:gpt-luna" },
-    { "id": "mistral-flash", "name": "Mistral 5 Flash (Agentastic)", "upstreamModelId": "agentastic:mistral-flash" }
+    { "id": "particle", "name": "Particle 1 (free)", "isFree": true, "upstreamModelId": "agentastic:particle" },
+    { "id": "code-free", "name": "Code Free (Particle-1)", "isFree": true, "upstreamModelId": "agentastic:code-free" },
+    { "id": "free", "name": "Free (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:free" },
+    { "id": "fast", "name": "Fast (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:fast" },
+    { "id": "flash-lite", "name": "Gemini 3.5 Flash-Lite (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:flash-lite" },
+    { "id": "muse-ember", "name": "Muse Ember (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:muse-ember" },
+    { "id": "gpt-luna", "name": "GPT-6 Luna (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:gpt-luna" },
+    { "id": "mistral-flash", "name": "Mistral 5 Flash (Agentastic)", "isFree": true, "upstreamModelId": "agentastic:mistral-flash" }
   ]
 };

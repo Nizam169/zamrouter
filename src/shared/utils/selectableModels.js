@@ -151,6 +151,7 @@ export function buildStandardProviderModels({ alias, hardcodedModels, customMode
   const merged = [
     ...applyQoderModelNames(catalog, customModels, alias).map((m) => ({
       id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m), caps: liveModelCaps(m),
+      isFree: m.isFree, pricing: m.pricing, upstreamModelId: m.upstreamModelId,
     })),
     ...aliasModels,
     ...registeredModels,
@@ -309,7 +310,7 @@ export function buildModelGroups({
         const seen = new Set([...aliasModels, ...registeredLlms].map((m) => m.value));
         const hardcoded = catalog
           .filter((m) => !getModelKind(m) || getModelKind(m) === "llm")
-          .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m), caps: liveModelCaps(m) }))
+          .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m), caps: liveModelCaps(m), isFree: m.isFree, pricing: m.pricing, upstreamModelId: m.upstreamModelId }))
           .filter((m) => !seen.has(m.value));
         combined = [...registeredLlms, ...aliasModels.filter((m) => !registeredLlms.some((registered) => registered.value === m.value)), ...hardcoded];
       }

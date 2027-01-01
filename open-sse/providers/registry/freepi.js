@@ -40,15 +40,18 @@ export default {
   "models": [
     {
       "id": "particle",
-      "name": "Particle-1"
+      "name": "Particle-1",
+      "isFree": true
     },
     {
       "id": "deepseek-v4.1-flash",
-      "name": "DeepSeek V4.1 Flash"
+      "name": "DeepSeek V4.1 Flash",
+      "isFree": true
     },
     {
       "id": "glm-5.3-flash",
-      "name": "GLM 5.3 Flash"
+      "name": "GLM 5.3 Flash",
+      "isFree": true
     }
   ]
 };
