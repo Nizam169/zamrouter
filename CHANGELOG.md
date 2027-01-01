@@ -1,6 +1,6 @@
 # v0.8.5 (2026-12-29)
 
-- Quota Tracker cards now use the Q Ring Mono design: a big soft-green ring on the left (\u221e Unlimited for unlimited providers like Agentastic's three 30d rows, tightest remaining % for finite providers) with the existing detail bars on the right, in the darkminimal black-and-white theme (dark + light).
+- Quota Tracker cards now use the X Split Track design: full-width horizontal bars in two thin layers (top = remaining, soft green for unlimited providers like Agentastic's three 30d rows and white/black for healthy finite quotas; bottom gray = used), with remaining/no-cap labels left and right, in the darkminimal black-and-white theme (dark + light).
 - Agentastic free model list expanded from the account catalog: adds `ag/fast`, `ag/flash-lite` (Gemini 3.5 Flash-Lite), `ag/muse-ember`, `ag/gpt-luna` (GPT-6 Luna), and `ag/mistral-flash` (Mistral 5 Flash), all verified free/accessible and answering live; existing `ag/particle`, `ag/code-free`, and `ag/free` unchanged.
 - Updated the upstream 9router base from v0.6.5 to v0.6.13 (still ZamRouter v0.8.5, not yet published): hardened API-key/provider/settings/password-reset access, new CLI Tools (Mistral Vibe, Aider, Goose, Cursor Agent CLI, Zed, DeepSeek Harness), Antigravity Desktop, Upstage Solar provider, Voyage AI embeddings, Deepgram TTS; GitLab Duo, Devin CLI, and Stability AI image removed upstream. ZamRouter theme, chibi logo, custom providers, bansos API keys/key-portal, squash toggle, and Quota Tracker are unchanged.
 

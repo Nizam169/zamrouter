@@ -135,26 +135,6 @@ export default function QuotaTable({
   const sortLabel = "Sorted by account remaining";
   const hasHideAction = typeof onHideQuota === "function";
 
-  // Q Ring Mono: one big ring per provider card. Unlimited-only cards show
-  // a full soft-green ring with \u221e; finite cards show the lowest
-  // remaining percentage (the tightest quota) in the ring centre.
-  const finiteQuotas = normalizedQuotas.filter(
-    (q) => q.unlimited !== true && q.isCreditBalance !== true,
-  );
-  const ringUnlimited = finiteQuotas.length === 0;
-  const ringRemaining = ringUnlimited
-    ? 100
-    : Math.max(0, Math.min(100, Math.min(...finiteQuotas.map((q) => q.remaining))));
-  const ringLabel = ringUnlimited
-    ? "\u221e"
-    : `${Number.isInteger(ringRemaining) ? ringRemaining : ringRemaining.toFixed(1)}%`;
-  const ringStrokeClass = ringUnlimited || ringRemaining > 70
-    ? "text-green-500 dark:text-green-400"
-    : ringRemaining >= 30
-    ? "text-yellow-500 dark:text-yellow-400"
-    : "text-red-500 dark:text-red-400";
-  const ringCircumference = 2 * Math.PI * 38;
-
   return (
     <div className="space-y-2">
       {showSortLabel && (
@@ -165,32 +145,7 @@ export default function QuotaTable({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <div
-          className="relative shrink-0 self-center"
-          role="img"
-          aria-label={ringUnlimited ? "Unlimited quota" : `${ringLabel} quota remaining`}
-        >
-          <svg width="88" height="88" viewBox="0 0 88 88" className="-rotate-90">
-            <circle cx="44" cy="44" r="38" fill="none" strokeWidth="7" className="stroke-black/10 dark:stroke-white/10" />
-            <circle
-              cx="44" cy="44" r="38" fill="none" strokeWidth="7" strokeLinecap="round"
-              stroke="currentColor"
-              className={`${ringStrokeClass} transition-all duration-500`}
-              strokeDasharray={ringCircumference}
-              strokeDashoffset={ringCircumference * (1 - ringRemaining / 100)}
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`font-semibold leading-none tabular-nums text-text-primary ${ringUnlimited ? "text-[28px]" : "text-[17px]"}`}>
-              {ringLabel}
-            </span>
-            <span className="mt-1 text-[8px] font-medium uppercase tracking-normal text-text-muted">
-              {ringUnlimited ? "Unlimited" : "left"}
-            </span>
-          </div>
-        </div>
-      <div className="min-w-0 flex-1 space-y-px">
+      <div className="min-w-0 space-y-px">
         {currentPageRows.map((quota) => {
           const isUnlimited = quota.unlimited === true;
           const isCreditBalance = quota.isCreditBalance === true;
@@ -242,30 +197,71 @@ export default function QuotaTable({
               resetDisplay
             );
 
+          // X Split Track: top thin bar = remaining (soft green unlimited,
+          // white/black healthy finite, yellow/red when low), bottom thin
+          // gray bar = used. Labels: left remaining, right used/no cap.
+          const remainingPct = isUnlimited || isCreditBalance
+            ? 100
+            : Math.max(0, Math.min(100, quota.remaining));
+          const usedPct = isUnlimited || isCreditBalance ? 0 : 100 - remainingPct;
+          const fmtPct = (v) => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+          const topBarClass = isCreditBalance
+            ? "bg-blue-500"
+            : isUnlimited
+            ? (quota.neutralBar ? "bg-neutral-900 dark:bg-white" : "bg-green-500 dark:bg-green-400")
+            : remainingPct > 70
+            ? "bg-neutral-900 dark:bg-white"
+            : remainingPct >= 30
+            ? "bg-yellow-500"
+            : "bg-red-500";
+          const usedText = isUnlimited
+            ? `${quota.usedDisplay || quota.used.toLocaleString()}${quota.unit ? ` ${quota.unit}` : ""} used`
+            : isCreditBalance
+            ? `${quota.total.toFixed(2)} ${quota.currency || ""}`.trim()
+            : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}${quota.unit ? ` ${quota.unit}` : ""}`;
+          const leftLabel = isUnlimited
+            ? "∞ Unlimited"
+            : isCreditBalance
+            ? "Credit balance"
+            : `${fmtPct(remainingPct)} left`;
+          const rightLabel = isUnlimited
+            ? "no cap"
+            : isCreditBalance
+            ? ""
+            : `${fmtPct(usedPct)} used`;
+          const leftLabelClass = isUnlimited
+            ? (quota.neutralBar ? "text-text-primary" : "text-green-600 dark:text-green-400")
+            : isCreditBalance
+            ? "text-blue-600 dark:text-blue-400"
+            : remainingPct > 70
+            ? "text-text-primary"
+            : colors.text;
+
           return (
             <div
               key={`${quota.name}-${quota.index}`}
               className={`hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors ${cellPad} ${compact ? "space-y-1" : "space-y-1.5"}`}
             >
-              {/* Header: name left, reset + hide right, one straight line */}
+              {/* Header: name + reset left, used + hide right, one straight line */}
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="text-[10px] shrink-0">{colors.emoji}</span>
                   <span className={`${nameText} font-medium text-text-primary truncate`}>
                     {quota.name}
                   </span>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {countdown !== "-" || resetDisplay ? (
-                    <div
-                      className={`${resetPrimary} text-text-primary font-medium whitespace-nowrap`}
+                  {(countdown !== "-" || resetDisplay) && (
+                    <span
+                      className={`${resetSecondary} shrink-0 text-text-muted whitespace-nowrap`}
                       title={resetSecondaryText || ""}
                     >
-                      {countdown !== "-" ? countdownLabel : renderResetCell(resetPrimary)}
-                    </div>
-                  ) : (
-                    <div className={`${resetPrimary} text-text-muted italic whitespace-nowrap`}>N/A</div>
+                      {countdown !== "-" ? countdownLabel : renderResetCell(resetSecondary)}
+                    </span>
                   )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className={`${compact ? "text-[10px]" : "text-xs"} text-text-muted tabular-nums whitespace-nowrap`}>
+                    {usedText}
+                  </span>
                   {hasHideAction && (
                     <button
                       type="button"
@@ -282,47 +278,35 @@ export default function QuotaTable({
                 </div>
               </div>
 
-              {/* Progress bar, full width (unlimited rows opt in via showFullBar) */}
-              {(!isUnlimited || quota.showFullBar) && !isCreditBalance && (
+              {/* X Split Track: remaining bar over used bar, full width */}
               <div
                 role="progressbar"
                 aria-label={`${quota.name} remaining`}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={isUnlimited ? 100 : Math.max(0, Math.min(100, Math.round(quota.remaining)))}
-                className={`${compact ? "h-1" : "h-1.5"} w-full rounded-full overflow-hidden border ${colors.bgLight} ${
-                  !isUnlimited && quota.remaining === 0 ? "border-border" : "border-transparent"
-                }`}
+                aria-valuenow={Math.round(remainingPct)}
               >
-                <div
-                  className={`h-full transition-all duration-300 ${colors.bg}`}
-                  style={{ width: `${isUnlimited ? 100 : Math.min(quota.remaining, 100)}%` }}
-                />
+                <div className={`${compact ? "h-1" : "h-[5px]"} w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/[0.08]`}>
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${topBarClass}`}
+                    style={{ width: `${remainingPct}%` }}
+                  />
+                </div>
+                <div className={`${compact ? "mt-[2px] h-[2px]" : "mt-[3px] h-[3px]"} w-full rounded-full overflow-hidden bg-black/[0.04] dark:bg-white/[0.05]`}>
+                  <div
+                    className="h-full rounded-full bg-neutral-400 dark:bg-neutral-500 transition-all duration-500"
+                    style={{ width: `${isUnlimited ? 2 : Math.max(usedPct, usedPct > 0 ? 1 : 0)}%` }}
+                  />
+                </div>
               </div>
-              )}
 
-              {/* Used/total left, remaining % right */}
+              {/* Remaining left, used/no-cap right */}
               <div className={`flex items-center justify-between gap-2 min-w-0 ${compact ? "text-[10px]" : "text-xs"}`}>
-                <span
-                  className="min-w-0 truncate text-text-muted tabular-nums whitespace-nowrap"
-                  title={
-                    isUnlimited
-                      ? `${quota.used.toLocaleString()} used · Unlimited`
-                      : isCreditBalance
-                      ? `Credit balance: ${quota.total.toFixed(2)} ${quota.currency || ""}`
-                      : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}`
-                  }
-                >
-                  {isUnlimited
-                    ? `${quota.usedDisplay || quota.used.toLocaleString()}${quota.unit ? ` ${quota.unit}` : ""} used · Unlimited`
-                    : isCreditBalance
-                    ? `Credit: ${quota.total.toFixed(2)} ${quota.currency || ""}`
-                    : `${quota.used.toLocaleString()} / ${quota.total > 0 ? quota.total.toLocaleString() : "∞"}${
-                        quota.unit ? ` ${quota.unit}` : ""
-                      }`}
+                <span className={`font-medium tabular-nums whitespace-nowrap ${leftLabelClass}`}>
+                  {leftLabel}
                 </span>
-                <span className={`font-medium tabular-nums whitespace-nowrap ${isUnlimited ? (quota.neutralBar ? "text-text-primary" : "text-green-600 dark:text-green-400") : isCreditBalance ? "text-blue-600 dark:text-blue-400" : colors.text} shrink-0`}>
-                  {isUnlimited ? "Unlimited" : isCreditBalance ? "" : `${quota.remaining}%`}
+                <span className="text-text-muted tabular-nums whitespace-nowrap shrink-0">
+                  {rightLabel}
                 </span>
               </div>
 
@@ -355,7 +339,6 @@ export default function QuotaTable({
             </div>
           );
         })}
-      </div>
       </div>
 
       {totalPages > 1 && (
