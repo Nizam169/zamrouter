@@ -1,4 +1,4 @@
-// ZamRouter custom provider: Agentastic (free Particle-1 models).
+// ZamRouter custom provider: Agentastic (free models only).
 // OAuth connect in dashboard; upstream model ids are agentastic:<name>,
 // exposed here without prefix via upstreamModelId.
 export default {
@@ -13,7 +13,7 @@ export default {
     "textIcon": "AG",
     "website": "https://www.agentastic.dev",
     "notice": {
-      "text": "Free Particle-1 models from Agentastic. Connect with OAuth: open the sign-in URL, sign in, then paste the one-time code (agentastic:...) back here. Warning: Particle-1 may retain prompts/code for training (ZDR off).",
+      "text": "Free models from Agentastic. Connect with OAuth: open the sign-in URL, sign in, then paste the one-time code (agentastic:...) back here. Warning: Particle-1 may retain prompts/code for training (ZDR off).",
       "apiKeyUrl": "https://agentastic.com/signup"
     }
   },
@@ -33,6 +33,11 @@ export default {
   "models": [
     { "id": "particle", "name": "Particle 1 (free)", "upstreamModelId": "agentastic:particle" },
     { "id": "code-free", "name": "Code Free (Particle-1)", "upstreamModelId": "agentastic:code-free" },
-    { "id": "free", "name": "Free (Agentastic)", "upstreamModelId": "agentastic:free" }
+    { "id": "free", "name": "Free (Agentastic)", "upstreamModelId": "agentastic:free" },
+    { "id": "fast", "name": "Fast (Agentastic)", "upstreamModelId": "agentastic:fast" },
+    { "id": "flash-lite", "name": "Gemini 3.5 Flash-Lite (Agentastic)", "upstreamModelId": "agentastic:flash-lite" },
+    { "id": "muse-ember", "name": "Muse Ember (Agentastic)", "upstreamModelId": "agentastic:muse-ember" },
+    { "id": "gpt-luna", "name": "GPT-6 Luna (Agentastic)", "upstreamModelId": "agentastic:gpt-luna" },
+    { "id": "mistral-flash", "name": "Mistral 5 Flash (Agentastic)", "upstreamModelId": "agentastic:mistral-flash" }
   ]
 };
