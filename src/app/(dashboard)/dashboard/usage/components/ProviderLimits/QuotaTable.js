@@ -149,11 +149,7 @@ export default function QuotaTable({
         {currentPageRows.map((quota) => {
           const isUnlimited = quota.unlimited === true;
           const isCreditBalance = quota.isCreditBalance === true;
-          const colors = isCreditBalance
-            ? { text: "text-blue-600 dark:text-blue-400", bg: "bg-blue-500", bgLight: "bg-blue-500/10", emoji: "💰" }
-            : isUnlimited && quota.neutralBar
-            ? { text: "text-text-primary", bg: "bg-neutral-900 dark:bg-white", bgLight: "bg-black/5 dark:bg-white/10", emoji: "\u26aa" }
-            : isUnlimited
+          const colors = isCreditBalance || isUnlimited
             ? getColorClasses(100)
             : getColorClasses(quota.colorPercentage ?? quota.remaining);
           // Qoder flags open-ended plans with `neverExpires` (its API reports a
@@ -197,20 +193,18 @@ export default function QuotaTable({
               resetDisplay
             );
 
-          // X Split Track: top thin bar = remaining (soft green unlimited,
-          // white/black healthy finite, yellow/red when low), bottom thin
-          // gray bar = used. Labels: left remaining, right used/no cap.
+          // X Split Track: top thin bar = remaining (soft green when
+          // healthy/unlimited for every provider, yellow/red when low),
+          // bottom thin gray bar = used. Labels: left remaining, right used/no cap.
           const remainingPct = isUnlimited || isCreditBalance
             ? 100
             : Math.max(0, Math.min(100, quota.remaining));
           const usedPct = isUnlimited || isCreditBalance ? 0 : 100 - remainingPct;
           const fmtPct = (v) => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
-          const topBarClass = isCreditBalance
-            ? "bg-blue-500"
-            : isUnlimited
-            ? (quota.neutralBar ? "bg-neutral-900 dark:bg-white" : "bg-green-500 dark:bg-green-400")
+          const topBarClass = isCreditBalance || isUnlimited
+            ? "bg-green-500 dark:bg-green-400"
             : remainingPct > 70
-            ? "bg-neutral-900 dark:bg-white"
+            ? "bg-green-500 dark:bg-green-400"
             : remainingPct >= 30
             ? "bg-yellow-500"
             : "bg-red-500";
@@ -229,12 +223,8 @@ export default function QuotaTable({
             : isCreditBalance
             ? ""
             : `${fmtPct(usedPct)} used`;
-          const leftLabelClass = isUnlimited
-            ? (quota.neutralBar ? "text-text-primary" : "text-green-600 dark:text-green-400")
-            : isCreditBalance
-            ? "text-blue-600 dark:text-blue-400"
-            : remainingPct > 70
-            ? "text-text-primary"
+          const leftLabelClass = isUnlimited || isCreditBalance || remainingPct > 70
+            ? "text-green-600 dark:text-green-400"
             : colors.text;
 
           return (
