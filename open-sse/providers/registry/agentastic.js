@@ -4,13 +4,13 @@
 export default {
   "id": "agentastic",
   "priority": 155,
-  "alias": "ag",
-  "uiAlias": "ag",
+  "alias": "agt",
+  "uiAlias": "agt",
   "display": {
     "name": "Agentastic",
     "icon": "sparkles",
     "color": "#111111",
-    "textIcon": "AG",
+    "textIcon": "AGT",
     "website": "https://www.agentastic.dev",
     "notice": {
       "text": "Free models from Agentastic. Connect with OAuth: open the sign-in URL, sign in, then paste the one-time code (agentastic:...) back here. Warning: Particle-1 may retain prompts/code for training (ZDR off).",

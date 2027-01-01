@@ -17,6 +17,19 @@ for (const entry of REGISTRY) {
   for (const a of entry.aliases || []) ALIAS_TO_PROVIDER_ID[a] = entry.id;
 }
 
+// Legacy compat: Agentastic used prefix "ag" before 2027-01-01, shared with
+// Antigravity (which keeps "ag"). Agentastic is now "agt", but old
+// "ag/<agentastic-model>" strings (saved combos/keys/clients) still route to
+// Agentastic when the model is in its registry catalog; every other "ag/..."
+// is Antigravity.
+const AGENTASTIC_MODEL_IDS = new Set(
+  (REGISTRY.find((e) => e.id === "agentastic")?.models || []).map((m) => String(m.id).toLowerCase())
+);
+export function resolveLegacyAgProvider(providerOrAlias, model) {
+  if (providerOrAlias === "ag" && model && AGENTASTIC_MODEL_IDS.has(String(model).toLowerCase())) return "agentastic";
+  return resolveProviderAlias(providerOrAlias);
+}
+
 const BUILTIN_MODEL_ALIASES = {
   "grok-build": "gcli/grok-build",
 };
@@ -41,7 +54,7 @@ export function parseModel(modelStr) {
     const firstSlash = modelStr.indexOf("/");
     const providerOrAlias = modelStr.slice(0, firstSlash);
     const model = modelStr.slice(firstSlash + 1);
-    const provider = resolveProviderAlias(providerOrAlias);
+    const provider = resolveLegacyAgProvider(providerOrAlias, model);
     return { provider, model, isAlias: false, providerAlias: providerOrAlias };
   }
 
@@ -69,9 +82,10 @@ export function resolveModelAliasFromMap(alias, aliases) {
   if (typeof resolved === "string" && resolved.includes("/")) {
     const firstSlash = resolved.indexOf("/");
     const providerOrAlias = resolved.slice(0, firstSlash);
+    const model = resolved.slice(firstSlash + 1);
     return {
-      provider: resolveProviderAlias(providerOrAlias),
-      model: resolved.slice(firstSlash + 1),
+      provider: resolveLegacyAgProvider(providerOrAlias, model),
+      model,
     };
   }
 

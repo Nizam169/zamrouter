@@ -13,16 +13,36 @@
 //   4. provider whose whole catalog is free: every registry category
 //      "free" provider (auto-includes future ones) plus the ZamRouter
 //      custom free providers that sit in the oauth category.
-import { FREE_PROVIDERS, getProviderAlias } from "@/shared/constants/providers";
+import { AI_PROVIDERS, FREE_PROVIDERS, getProviderAlias } from "@/shared/constants/providers";
 import { getPricingForModel, FREE_MODEL_NAMESPACES } from "open-sse/providers/pricing.js";
+import AGENTASTIC from "open-sse/providers/registry/agentastic.js";
 
-const ALL_FREE_CUSTOM = ["agentastic", "ag", "freepi", "fp"];
+// Provider ids only here — never raw aliases. Alias "ag" is shared by
+// Agentastic (all free) and Antigravity (not free), so treating the alias
+// as all-free badged every Antigravity chip FREE. An alias counts as
+// all-free only when exactly one provider in the registry uses it.
+const ALL_FREE_CUSTOM = ["agentastic", "freepi"];
+const ALIAS_OWNERS = new Map();
+for (const p of Object.values(AI_PROVIDERS)) {
+  const alias = String(p.alias || p.id).toLowerCase();
+  ALIAS_OWNERS.set(alias, (ALIAS_OWNERS.get(alias) || 0) + 1);
+}
+function unambiguousAlias(id) {
+  const alias = String(getProviderAlias(id) || "").toLowerCase();
+  return alias && ALIAS_OWNERS.get(alias) === 1 ? [alias] : [];
+}
+const ALL_FREE_IDS = [...Object.keys(FREE_PROVIDERS), ...ALL_FREE_CUSTOM];
 const ALL_FREE_PROVIDERS = new Set([
-  ...Object.keys(FREE_PROVIDERS),
-  ...Object.keys(FREE_PROVIDERS).map((id) => getProviderAlias(id)),
-  ...ALL_FREE_CUSTOM,
-  ...ALL_FREE_CUSTOM.map((id) => getProviderAlias(id)),
+  ...ALL_FREE_IDS,
+  ...ALL_FREE_IDS.flatMap(unambiguousAlias),
 ]);
+
+// Chips/picker rows that only carry "ag/<model>" have no providerId to
+// disambiguate Agentastic from Antigravity, so resolve those against the
+// Agentastic registry catalog itself (auto-updates when models are added).
+const AGENTASTIC_MODEL_IDS = new Set(
+  (AGENTASTIC.models || []).flatMap((m) => [m.id, m.upstreamModelId].filter(Boolean).map((s) => String(s).toLowerCase()))
+);
 
 const FREE_TOKEN = /(^|[/:\-_(\s])free($|[/:\-_)\s])/i;
 
@@ -49,6 +69,9 @@ export function isFreeModel(provider, model) {
 
   const id = String(m.id || "");
   const upstreamId = String(m.upstreamModelId || "");
+  // Ambiguous "ag" prefix: FREE only for actual Agentastic catalog models,
+  // never for Antigravity models sharing the alias (ag/gemini-* etc.).
+  if (providerKey === "ag" && (AGENTASTIC_MODEL_IDS.has(id.toLowerCase()) || AGENTASTIC_MODEL_IDS.has(upstreamId.toLowerCase()))) return true;
   if (FREE_MODEL_NAMESPACES.some((ns) => id.toLowerCase().startsWith(ns) || upstreamId.toLowerCase().startsWith(ns))) return true;
   if (FREE_TOKEN.test(id) || FREE_TOKEN.test(upstreamId) || FREE_TOKEN.test(String(m.name || ""))) return true;
 
