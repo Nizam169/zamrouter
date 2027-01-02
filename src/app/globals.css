@@ -2354,3 +2354,14 @@ html:not(.dark) .zam-endpoint .zam-ep-row,html:not(.dark) .zam-endpoint .zam-ep-
 @media (prefers-reduced-motion: reduce) {
   .zam-squash-on, .zam-squash-off { animation: none; }
 }
+/* recent requests: full-width tidy table (override mobile table{display:block}) */
+.zam-recent table{display:table!important;width:100%!important;table-layout:fixed!important}
+.zam-recent thead{background:var(--color-surface)!important}
+.zam-recent thead th{background:var(--color-surface)!important}
+.zam-recent th:nth-child(1),.zam-recent td:nth-child(1){width:22px!important}
+.zam-recent th:nth-child(3),.zam-recent td:nth-child(3){width:118px!important;text-align:right!important}
+.zam-recent th:nth-child(4),.zam-recent td:nth-child(4){width:72px!important;text-align:right!important}
+@media(max-width:768px){
+.zam-recent th:nth-child(3),.zam-recent td:nth-child(3){width:104px!important}
+.zam-recent th:nth-child(4),.zam-recent td:nth-child(4){width:62px!important}
+}
