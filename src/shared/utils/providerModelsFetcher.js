@@ -2,6 +2,9 @@
 // Fetches via backend proxy to avoid CORS issues
 
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+// BitLLM peers flip free/paid often and the badge reads this live, so its
+// catalog is only cached briefly.
+const CACHE_TTL_BY_TYPE = { bitllm: 60 * 1000, openai: 60 * 1000 };
 const cache = new Map(); // key: fetcher.url → { data, expiresAt }
 
 /**
@@ -22,7 +25,7 @@ export async function fetchSuggestedModels(fetcher) {
     if (!res.ok) return [];
     const json = await res.json();
     const data = json.data ?? [];
-    cache.set(fetcher.url, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+    cache.set(fetcher.url, { data, expiresAt: Date.now() + (CACHE_TTL_BY_TYPE[fetcher.type] ?? CACHE_TTL_MS) });
     return data;
   } catch {
     return [];

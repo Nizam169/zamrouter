@@ -44,3 +44,13 @@ describe("FREE badge alias collision (ag)", () => {
     expect(isFreeModel("whatever", { id: "x", isFree: false })).toBe(false);
   });
 });
+
+describe("FREE badge BitLLM dynamic state", () => {
+  it("not_free discovery flag drops the badge despite free category", () => {
+    expect(isFreeModel("bitllm", { id: "deepseek-v4.1-flash-1214-uncensored", isFree: false })).toBe(false);
+  });
+  it("free discovery flag keeps the badge", () => {
+    expect(isFreeModel("bitllm", { id: "owl/inkling-2-small", isFree: true })).toBe(true);
+    expect(isFreeModel("bitllm", { id: "owl/inkling-2-mini", isFree: true })).toBe(true);
+  });
+});

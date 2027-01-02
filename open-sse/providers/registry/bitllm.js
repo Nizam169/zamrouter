@@ -28,7 +28,7 @@ export default {
   },
   "modelsFetcher": {
     "url": "http://127.0.0.1:7778/v1/models",
-    "type": "openai"
+    "type": "bitllm"
   },
   "passthroughModels": true,
   "models": [
@@ -104,6 +104,12 @@ export default {
     {
       "id": "tee/deepseek/deepseek-v4.1-flash-1214",
       "name": "TEE DeepSeek V4.1 Flash 1214",
+      "contextLength": 1048576,
+      "tools": true
+    },
+    {
+      "id": "owl/inkling-2-mini",
+      "name": "Inkling 2 Mini",
       "contextLength": 1048576,
       "tools": true
     },

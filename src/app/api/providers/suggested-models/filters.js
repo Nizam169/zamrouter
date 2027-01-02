@@ -23,7 +23,35 @@ export function openCodeFreeLimits(id, model) {
   };
 }
 
+// Live free signal carried by a discovery row, whichever shape the
+// provider uses. Explicit paid state wins; unknown stays undefined so
+// registry/category signals still apply.
+export function liveIsFree(m) {
+  if (!m || typeof m !== "object") return undefined;
+  if (typeof m.isFree === "boolean") return m.isFree;
+  if (m.state === "not_free" || m.accessible === false) return false;
+  if (m.access_tier === "free" || m.tier === "free") return true;
+  const pricing = m.pricing || m.price;
+  if (pricing && typeof pricing === "object") {
+    const vals = ["input", "output", "prompt", "completion"].filter((f) => pricing[f] !== undefined && pricing[f] !== "");
+    if (vals.length && vals.every((f) => Number(pricing[f]) === 0)) return true;
+    if (vals.some((f) => Number(pricing[f]) > 0)) return false;
+  }
+  return undefined;
+}
+
 export const FILTERS = {
+  // Full OpenAI-style catalog (antseed local node, public gateways):
+  // every listed model, with its live free/paid signal attached.
+  "openai": (models) =>
+    (Array.isArray(models) ? models : [])
+      .filter((m) => typeof m?.id === "string" && m.id.trim() !== "")
+      .map((m) => ({
+        id: m.id,
+        name: m.name || m.id,
+        contextLength: m.context_length ?? m.contextLength ?? undefined,
+        ...(liveIsFree(m) !== undefined ? { isFree: liveIsFree(m) } : {}),
+      })),
   "openrouter-free": (models) =>
     models
       .filter(
@@ -74,6 +102,20 @@ export const FILTERS = {
       .sort((a, b) => String(a.id).localeCompare(String(b.id))),
 
   "nous-free": normalizeNousFreeModels,
+
+  // BitLLM node catalog: peers flip between free and paid, reported per
+  // model as state. "not_free" is paid-only — carry it as an explicit
+  // isFree:false so the FREE badge drops on its own; anything else the
+  // node lists is answering free peers.
+  "bitllm": (models) =>
+    (Array.isArray(models) ? models : [])
+      .filter((m) => typeof m?.id === "string" && m.id.trim() !== "")
+      .map((m) => ({
+        id: m.id,
+        name: m.name || m.id,
+        contextLength: m.context_length ?? m.contextLength ?? undefined,
+        isFree: liveIsFree(m) ?? true,
+      })),
 };
 
 const OPENCODE_CACHE_TTL_MS = 5 * 60 * 1000;

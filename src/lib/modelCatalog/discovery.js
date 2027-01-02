@@ -1,6 +1,6 @@
 import { REGISTRY_MODEL_ENDPOINTS } from "@/shared/utils/selectableModels";
 import { AI_PROVIDERS } from "@/shared/constants/providers";
-import { FILTERS } from "@/app/api/providers/suggested-models/filters.js";
+import { FILTERS, liveIsFree } from "@/app/api/providers/suggested-models/filters.js";
 import { buildKimiHeaders } from "open-sse/config/appConstants.js";
 import { isKimiPlatformApiKey, KIMI_PLATFORM_MODELS_URL } from "open-sse/services/kimi.js";
 import { resolveCopilotModels } from "open-sse/services/copilotModels.js";
@@ -588,6 +588,46 @@ const PROVIDER_MODELS_CONFIG = {
       };
     },
   },
+  // BitLLM local node, no auth. Its per-model state decides the FREE
+  // badge dynamically (not_free = paid-only peers).
+  bitllm: {
+    ...createOpenAIModelsConfig("http://127.0.0.1:7778/v1/models"),
+    public: true,
+    parseResponse: (data) => FILTERS.bitllm(parseOpenAIStyleModels(data)),
+  },
+  antseed: {
+    ...createOpenAIModelsConfig("http://127.0.0.1:8377/v1/models"),
+    public: true,
+    parseResponse: (data) => FILTERS.openai(parseOpenAIStyleModels(data)),
+  },
+  // Agentastic account catalog: only free+accessible models are routable
+  // on the free plan; code-free is a CLI alias absent from the catalog.
+  agentastic: {
+    ...createOpenAIModelsConfig("https://api.agentastic.ai/v1/models"),
+    parseResponse: (data) => {
+      const models = parseOpenAIStyleModels(data)
+        .filter((m) => m.access_tier === "free" && m.accessible !== false)
+        .map((m) => ({
+          id: String(m.id).replace(/^agentastic:/, ""),
+          name: m.name || m.id,
+          upstreamModelId: m.id,
+          contextLength: m.context_length ?? m.contextLength,
+          isFree: true,
+        }));
+      if (models.length && !models.some((m) => m.id === "code-free")) {
+        models.unshift({ id: "code-free", name: "Code Free (Particle-1)", upstreamModelId: "agentastic:code-free", isFree: true });
+      }
+      return models;
+    },
+  },
+  riverpilot: {
+    ...createOpenAIModelsConfig("https://services.river.ai/river-pilot/v1/models"),
+    parseResponse: (data) => FILTERS.openai(parseOpenAIStyleModels(data)),
+  },
+  freepi: {
+    ...createOpenAIModelsConfig("https://api.freepi.ai/v1/models"),
+    parseResponse: (data) => FILTERS.openai(parseOpenAIStyleModels(data)),
+  },
   "ollama-local": {
     customResolver: async (connection) => {
       const url = `${resolveOllamaLocalHost(connection)}/api/tags`;
@@ -640,7 +680,8 @@ function normalizeCatalog(provider, rows) {
     if (!original && /^(omni-moderation|text-moderation|sora-|gpt-.*-realtime)/i.test(id)) continue;
     const name = [m.display_name, m.displayName, m.name, original?.name].find((v) => typeof v === "string" && v.trim());
     const model = { id, name: name || id };
-    if (m.isFree === true) model.isFree = true;
+    const freeSignal = liveIsFree(m);
+    if (freeSignal !== undefined) model.isFree = freeSignal;
     if (kind) model.kind = kind;
     for (const key of MODEL_FIELDS) {
       const value = m[key];

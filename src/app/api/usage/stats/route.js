@@ -12,7 +12,7 @@ export async function GET(request) {
     if (result === null) {
       return Response.json({ error: "Unknown keyId" }, { status: 404 });
     }
-    return Response.json(result);
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[API] Failed to get usage stats:", error);
     return Response.json({ error: "Failed to fetch usage stats" }, { status: 500 });

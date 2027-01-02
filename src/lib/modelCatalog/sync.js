@@ -325,6 +325,9 @@ export function startModelCatalogSync() {
 
 // Discovery is shared by all active connections of the same provider.
 const PROVIDER_SYNC_MS = 6 * 60 * 60 * 1000;
+// BitLLM model state (free vs not_free) changes with its peers and drives
+// the FREE badge, so its catalog refreshes far more often.
+const PROVIDER_SYNC_MS_BY_PROVIDER = Object.fromEntries(["bitllm", "antseed", "agentastic", "riverpilot", "freepi"].map((id) => [id, 5 * 60 * 1000]));
 const MAX_CONCURRENT_SYNCS = 4;
 const SYNC_SCAN_MS = 60 * 1000;
 
@@ -339,7 +342,7 @@ const pool = globalThis.__routerCatalogPool ??= {
 
 async function refreshProvider(provider) {
   const connections = await getProviderConnections({ provider, isActive: true });
-  const candidates = connections.filter((conn) => conn.apiKey || conn.accessToken || provider === "ollama-local");
+  const candidates = connections.filter((conn) => conn.apiKey || conn.accessToken || provider === "ollama-local" || provider === "bitllm" || provider === "antseed");
   const conn = selectCatalogAccount(candidates, pool.lastFailed.get(provider));
   if (!conn) return { models: [], unavailable: true, warning: "No available account for model sync." };
   const { discoverConnectionModels } = await import("./discovery.js");
@@ -370,7 +373,7 @@ function runNextSync() {
 
 function dueForSync(provider, syncedAt) {
   return (pool.retryAfter.get(provider) || 0) <= Date.now() &&
-    (!syncedAt || Date.now() - syncedAt >= PROVIDER_SYNC_MS);
+    (!syncedAt || Date.now() - syncedAt >= (PROVIDER_SYNC_MS_BY_PROVIDER[provider] ?? PROVIDER_SYNC_MS));
 }
 
 async function syncProvider(provider, force) {
