@@ -16,6 +16,7 @@
 import { AI_PROVIDERS, FREE_PROVIDERS, getProviderAlias } from "@/shared/constants/providers";
 import { getPricingForModel, FREE_MODEL_NAMESPACES } from "open-sse/providers/pricing.js";
 import AGENTASTIC from "open-sse/providers/registry/agentastic.js";
+import REGISTRY from "open-sse/providers/registry/index.js";
 
 // Provider ids only here — never raw aliases. Alias "ag" is shared by
 // Agentastic (all free) and Antigravity (not free), so treating the alias
@@ -44,6 +45,25 @@ const AGENTASTIC_MODEL_IDS = new Set(
   (AGENTASTIC.models || []).flatMap((m) => [m.id, m.upstreamModelId].filter(Boolean).map((s) => String(s).toLowerCase()))
 );
 
+// Registry-flagged free models, keyed by provider id and alias. Chips and
+// picker rows often carry only "fc/muse-ember" with no model object, so the
+// explicit registry isFree flag must be reachable from the bare id too —
+// otherwise a funded model without "free" in its name loses the badge there
+// while keeping it on the provider page. Only flagged models are indexed,
+// so a shared alias (ag) still never badges the other provider's models.
+const REGISTRY_FREE_MODELS = new Map();
+for (const entry of REGISTRY) {
+  const freeIds = (entry.models || [])
+    .filter((m) => m && typeof m === "object" && m.isFree === true)
+    .flatMap((m) => [m.id, m.upstreamModelId].filter(Boolean).map((s) => String(s).toLowerCase()));
+  if (!freeIds.length) continue;
+  for (const key of [entry.id, entry.alias, entry.uiAlias].filter(Boolean)) {
+    const k = String(key).toLowerCase();
+    if (!REGISTRY_FREE_MODELS.has(k)) REGISTRY_FREE_MODELS.set(k, new Set());
+    for (const id of freeIds) REGISTRY_FREE_MODELS.get(k).add(id);
+  }
+}
+
 const FREE_TOKEN = /(^|[/:\-_(\s])free($|[/:\-_)\s])/i;
 
 function zeroPricing(pricing) {
@@ -69,6 +89,8 @@ export function isFreeModel(provider, model) {
 
   const id = String(m.id || "");
   const upstreamId = String(m.upstreamModelId || "");
+  const registryFree = REGISTRY_FREE_MODELS.get(providerKey);
+  if (registryFree && (registryFree.has(id.toLowerCase()) || registryFree.has(upstreamId.toLowerCase()))) return true;
   // Ambiguous "ag" prefix: FREE only for actual Agentastic catalog models,
   // never for Antigravity models sharing the alias (ag/gemini-* etc.).
   if (providerKey === "ag" && (AGENTASTIC_MODEL_IDS.has(id.toLowerCase()) || AGENTASTIC_MODEL_IDS.has(upstreamId.toLowerCase()))) return true;

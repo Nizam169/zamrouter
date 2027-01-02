@@ -49,7 +49,8 @@ export default {
     },
     {
       "id": "muse-ember",
-      "name": "Muse Ember 1.1 (Freecode)"
+      "name": "Muse Ember 1.1 (Freecode)",
+      "isFree": true
     },
     {
       "id": "gemini-neon",

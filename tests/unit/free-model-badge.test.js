@@ -36,7 +36,11 @@ describe("FREE badge alias collision (ag)", () => {
     expect(isFreeModel("openrouter", { id: "some/model:free" })).toBe(true);
     expect(isFreeModel("glm", { id: "glm-5.4" })).toBe(false);
     expect(isFreeModel("freecode", { id: "free" })).toBe(true);
-    expect(isFreeModel("freecode", { id: "muse-ember" })).toBe(false);
+    // Funded again on Freecode (verified live, $0) — registry isFree flag.
+    expect(isFreeModel("freecode", { id: "muse-ember" })).toBe(true);
+    expect(isFreeModelValue("fc/muse-ember")).toBe(true);
+    expect(isFreeModel("freecode", { id: "gemini-neon" })).toBe(false);
+    expect(isFreeModelValue("fc/gemini-neon")).toBe(false);
     expect(isFreeModel("whatever", { id: "x", isFree: false })).toBe(false);
   });
 });
