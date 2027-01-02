@@ -383,10 +383,26 @@ export default function UsageStats({ period: periodProp, setPeriod: setPeriodPro
       setFetching(true);
     }
 
-    return loadUsagePeriod(period, setPeriodStats, () => {
+    const cancel = loadUsagePeriod(period, setPeriodStats, () => {
       setLoading(false);
       setFetching(false);
     });
+    // Live totals: refetch the period stats periodically (no spinner,
+    // keep last good numbers on a failed poll) so Total Requests /
+    // tokens / cost move without a page reload.
+    let cancelPoll = null;
+    const poll = setInterval(() => {
+      if (document.hidden) return;
+      if (cancelPoll) cancelPoll();
+      cancelPoll = loadUsagePeriod(period, (stats) => {
+        if (stats) setPeriodStats(stats);
+      }, () => {});
+    }, 10000);
+    return () => {
+      cancel();
+      clearInterval(poll);
+      if (cancelPoll) cancelPoll();
+    };
   }, [period]);
 
   // Keep live activity independent of slower period requests.

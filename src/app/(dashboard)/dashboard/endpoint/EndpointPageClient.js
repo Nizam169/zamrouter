@@ -808,12 +808,34 @@ export default function APIPageClient({ machineId }) {
 
   useEffect(() => {
     runLocalTest();
-    fetch("/api/usage/chart?period=24h", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => { if (Array.isArray(d)) setChartData(d); })
-      .catch(() => {});
+    // Live requests chart: refetch on every usage-stream event (new
+    // request) plus a periodic poll, so the line moves without reload.
+    let cancelled = false;
+    let debounce = null;
+    const loadChart = () => {
+      fetch("/api/usage/chart?period=24h", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => { if (!cancelled && Array.isArray(d)) setChartData(d); })
+        .catch(() => {});
+    };
+    loadChart();
+    const chartPoll = setInterval(() => { if (!document.hidden) loadChart(); }, 10000);
+    let es = null;
+    try {
+      es = new EventSource("/api/usage/stream");
+      es.onmessage = () => {
+        if (debounce) clearTimeout(debounce);
+        debounce = setTimeout(loadChart, 600);
+      };
+    } catch { /* poll still keeps the chart live */ }
     const resync = setInterval(() => { syncUptime().catch(() => {}); }, 30000);
-    return () => clearInterval(resync);
+    return () => {
+      cancelled = true;
+      clearInterval(resync);
+      clearInterval(chartPoll);
+      if (debounce) clearTimeout(debounce);
+      if (es) es.close();
+    };
   }, [runLocalTest, syncUptime]);
 
   useEffect(() => {
